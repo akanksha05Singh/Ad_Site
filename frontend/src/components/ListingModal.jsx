@@ -327,82 +327,82 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
             </div>
 
             {/* Row 3: Salary per month* (Min / Max) & Gender preference */}
-            <div>
-              <label className="block text-slate-800 text-[13.5px] font-medium mb-1">
-                Salary per month<span className="text-red-500 font-bold ml-0.5">*</span>
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-center">
-
-                {/* Min */}
-                <div className="sm:col-span-3 flex items-center gap-1.5">
-                  <span className="text-slate-700 text-[13.5px]">Min</span>
-                  <div className="relative flex-1 flex items-center h-10 rounded-lg border border-slate-300 bg-white focus-within:border-slate-500">
-                    <span className="pl-2.5 text-slate-600 text-[13px] select-none">₹</span>
-                    <select
-                      name="price"
-                      value={formData.price}
-                      onChange={handleChange}
-                      className="w-full h-full px-1.5 pr-6 bg-transparent text-slate-700 text-[13px] text-right tabular-nums focus:outline-none appearance-none cursor-pointer"
-                    >
-                      {SALARY_MIN_OPTIONS.map(opt => (
-                        <option key={opt} value={opt} className="text-right">{opt}</option>
-                      ))}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-400">
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Max */}
-                <div className="sm:col-span-3 flex items-center gap-1.5">
-                  <span className="text-slate-700 text-[13.5px]">Max</span>
-                  <div className="relative flex-1 flex items-center h-10 rounded-lg border border-slate-300 bg-white focus-within:border-slate-500">
-                    <span className="pl-2.5 text-slate-600 text-[13px] select-none">₹</span>
-                    <select
-                      name="maxPrice"
-                      value={formData.maxPrice}
-                      onChange={handleChange}
-                      className="w-full h-full px-1.5 pr-6 bg-transparent text-slate-700 text-[13px] text-right tabular-nums focus:outline-none appearance-none cursor-pointer"
-                    >
-                      {SALARY_MAX_OPTIONS.map(opt => (
-                        <option key={opt} value={opt} className="text-right">{opt}</option>
-                      ))}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-400">
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Gender preference */}
-                <div className="sm:col-span-6">
-                  <div className="flex flex-col">
-                    <span className="text-slate-800 text-[13.5px] font-medium mb-1">Gender preference</span>
-                    <div className="relative">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-end">
+              <div className="sm:col-span-9">
+                <label className="block text-slate-800 text-[13.5px] font-medium mb-1">
+                  Salary per month<span className="text-red-500 font-bold ml-0.5">*</span>
+                </label>
+                <div className="grid grid-cols-2 gap-3 items-center">
+                  {/* Min */}
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-slate-700 text-[13.5px] shrink-0">Min</span>
+                    <div className="relative flex-1 flex items-center h-10 rounded-lg border border-slate-300 bg-white focus-within:border-slate-500">
+                      <span className="pl-2.5 text-slate-600 text-[13px] select-none">₹</span>
                       <select
-                        name="gender"
-                        value={formData.gender}
+                        name="price"
+                        value={formData.price}
                         onChange={handleChange}
-                        className="w-full h-10 px-3 pr-8 rounded-lg border border-slate-300 text-slate-700 bg-white text-[13.5px] focus:outline-none focus:border-slate-500 appearance-none cursor-pointer"
+                        className="w-full h-full px-1.5 pr-6 bg-transparent text-slate-700 text-[13px] text-right tabular-nums focus:outline-none appearance-none cursor-pointer"
                       >
-                        <option value="Any">Any</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
+                        {SALARY_MIN_OPTIONS.map(opt => (
+                          <option key={opt} value={opt} className="text-right">{opt}</option>
+                        ))}
                       </select>
-                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-400">
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Max */}
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-slate-700 text-[13.5px] shrink-0">Max</span>
+                    <div className="relative flex-1 flex items-center h-10 rounded-lg border border-slate-300 bg-white focus-within:border-slate-500">
+                      <span className="pl-2.5 text-slate-600 text-[13px] select-none">₹</span>
+                      <select
+                        name="maxPrice"
+                        value={formData.maxPrice}
+                        onChange={handleChange}
+                        className="w-full h-full px-1.5 pr-6 bg-transparent text-slate-700 text-[13px] text-right tabular-nums focus:outline-none appearance-none cursor-pointer"
+                      >
+                        {SALARY_MAX_OPTIONS.map(opt => (
+                          <option key={opt} value={opt} className="text-right">{opt}</option>
+                        ))}
+                      </select>
+                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-400">
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                         </svg>
                       </div>
                     </div>
                   </div>
                 </div>
+              </div>
 
+              {/* Gender preference */}
+              <div className="sm:col-span-3">
+                <label className="block text-slate-800 text-[13.5px] font-medium mb-1">
+                  Gender preference
+                </label>
+                <div className="relative">
+                  <select
+                    name="gender"
+                    value={formData.gender}
+                    onChange={handleChange}
+                    className="w-full h-10 px-3 pr-8 rounded-lg border border-slate-300 text-slate-700 bg-white text-[13.5px] focus:outline-none focus:border-slate-500 appearance-none cursor-pointer"
+                  >
+                    <option value="Any">Any</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
               </div>
             </div>
 
