@@ -243,19 +243,14 @@ export default function JobFiltersSidebar({ filters, setFilters, onApply }) {
             className="w-full h-8 px-2.5 pr-7 rounded-[6px] border border-slate-300 bg-white text-[13px] text-black appearance-none focus:border-slate-500 focus:outline-none transition-colors cursor-pointer"
           >
             <option value="">Select</option>
-            <optgroup label="Tier 1 Cities">
-              {TIER_1_CITIES.map(city => (
-                <option key={city} value={city}>{city}</option>
-              ))}
-            </optgroup>
-            <optgroup label="Tier 2 Cities">
-              {TIER_2_CITIES.map(city => (
-                <option key={city} value={city}>{city}</option>
-              ))}
-            </optgroup>
             <optgroup label="States">
               {INDIAN_STATES.map(state => (
                 <option key={state} value={state}>{state}</option>
+              ))}
+            </optgroup>
+            <optgroup label="Cities">
+              {[...TIER_1_CITIES, ...TIER_2_CITIES].map(city => (
+                <option key={city} value={city}>{city}</option>
               ))}
             </optgroup>
             <optgroup label="Other">

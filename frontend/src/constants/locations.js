@@ -140,8 +140,8 @@ export const TIER_2_CITIES = [
 ];
 
 export const ALL_LOCATIONS = [
+  ...INDIAN_STATES,
   ...TIER_1_CITIES,
   ...TIER_2_CITIES,
-  ...INDIAN_STATES,
   'Work from home / Remote'
 ];
