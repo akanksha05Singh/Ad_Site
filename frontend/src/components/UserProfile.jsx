@@ -89,11 +89,6 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
 
  return (
  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
- 
- {/* Title */}
- <h1 className="font-outfit text-2xl sm:text-3xl font-medium text-slate-950 tracking-tight">
- My Profile
- </h1>
 
  <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
  
@@ -140,7 +135,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  </div>
  </button>
 
- {/* My Ads & Listings Tab */}
+ {/* My Listing Tab */}
  <button
  type="button"
  onClick={() => setWorkspaceTab('listings')}
@@ -158,8 +153,31 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  </svg>
  </div>
  <div>
- <p className="font-medium">My Ads & Listings</p>
+ <p className="font-medium">My Listing</p>
  <p className="text-[11px] text-slate-500 mt-0.5">Manage your listings</p>
+ </div>
+ </button>
+
+ {/* Message Tab */}
+ <button
+ type="button"
+ onClick={() => setWorkspaceTab('messages')}
+ className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all ${
+ workspaceTab === 'messages' 
+ ? 'bg-blue-50 text-[#0047ab]' 
+ : 'hover:bg-slate-50'
+ }`}
+ >
+ <div className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+ workspaceTab === 'messages' ? 'bg-[#0047ab] text-white' : 'bg-slate-100 text-slate-400'
+ }`}>
+ <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+ </svg>
+ </div>
+ <div>
+ <p className="font-medium">Message</p>
+ <p className="text-[11px] text-slate-500 mt-0.5">Your inbox</p>
  </div>
  </button>
 
@@ -206,29 +224,6 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  <div>
  <p className="font-medium">Company Profile</p>
  <p className="text-[11px] text-slate-500 mt-0.5">For employers</p>
- </div>
- </button>
-
- {/* Message Tab */}
- <button
- type="button"
- onClick={() => setWorkspaceTab('messages')}
- className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all ${
- workspaceTab === 'messages' 
- ? 'bg-blue-50 text-[#0047ab]' 
- : 'hover:bg-slate-50'
- }`}
- >
- <div className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
- workspaceTab === 'messages' ? 'bg-[#0047ab] text-white' : 'bg-slate-100 text-slate-400'
- }`}>
- <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
- <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
- </svg>
- </div>
- <div>
- <p className="font-medium">Message</p>
- <p className="text-[11px] text-slate-500 mt-0.5">Your inbox</p>
  </div>
  </button>
 
