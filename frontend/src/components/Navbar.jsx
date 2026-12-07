@@ -145,53 +145,40 @@ export default function Navbar({
 
             {/* Avatar Dropdown Menu if user is logged in */}
             {user && userMenuOpen && (
-              <div className="absolute right-0 top-11 w-56 bg-white rounded-2xl border border-slate-200/80 py-3 z-50 shadow-lg text-sm font-semibold text-slate-700">
-                <div className="px-4 pb-2.5 mb-1.5 border-b border-slate-100">
-                  <p className="font-medium text-slate-900 truncate">{user.name}</p>
-                  <p className="text-xs text-slate-400 truncate mt-0.5">{user.email || 'user@freeads.no'}</p>
-                </div>
+              <div className="absolute right-0 top-11 w-48 bg-white rounded-2xl border border-slate-200/80 py-2.5 z-50 shadow-lg text-sm font-normal text-slate-800">
                 <button
                   type="button"
                   onClick={() => handleUserMenuClick('profile')}
-                  className="w-full flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 text-left text-slate-700"
+                  className="w-full flex items-center gap-2.5 px-5 py-2 hover:bg-slate-50 text-left text-slate-800"
                 >
                   My Profile
                 </button>
                 <button
                   type="button"
                   onClick={() => handleUserMenuClick('find-jobs')}
-                  className="w-full flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 text-left text-slate-700"
+                  className="w-full flex items-center gap-2.5 px-5 py-2 hover:bg-slate-50 text-left text-slate-800"
                 >
                   Find Jobs
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleUserMenuClick('overview')}
-                  className="w-full flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 text-left text-slate-700"
-                >
-                  Dashboard Overview
                 </button>
                 {user && (user.role === 'admin' || user.email === 'admin@freeads.no' || user.email === 'freeads.testing@gmail.com') && (
                   <button
                     type="button"
                     onClick={() => handleUserMenuClick('admin')}
-                    className="w-full flex items-center gap-2.5 px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-left font-semibold text-amber-800 transition-colors"
+                    className="w-full flex items-center gap-2.5 px-5 py-2 bg-amber-50 hover:bg-amber-100 text-left font-medium text-amber-800 transition-colors"
                   >
-                    <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                    </svg>
                     Admin Console
                   </button>
                 )}
-                <div className="border-t border-slate-100 mt-1.5 pt-1.5">
-                  <button
-                    type="button"
-                    onClick={onLogout}
-                    className="w-full flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 text-left text-rose-600"
-                  >
-                    Sign Out
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="w-full flex items-center gap-2 px-5 py-2 hover:bg-slate-50 text-left text-rose-600"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                  </svg>
+                  Sign Out
+                </button>
               </div>
             )}
           </div>

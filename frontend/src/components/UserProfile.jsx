@@ -108,123 +108,88 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  </div>
  </div>
 
- <div className="border-t border-slate-100 pt-4">
- <nav className="flex flex-col gap-1 text-sm font-medium text-slate-500">
+ <div className="pt-2">
+ <nav className="flex flex-col gap-1 text-sm font-normal text-slate-800">
  
  {/* Account Settings Tab */}
  <button
  type="button"
  onClick={() => setWorkspaceTab('profile')}
- className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all ${
+ className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
  workspaceTab === 'profile' 
- ? 'bg-blue-50 text-[#0047ab]' 
- : 'hover:bg-slate-50'
+ ? 'bg-slate-100 font-medium text-black' 
+ : 'hover:bg-slate-50 text-slate-700'
  }`}
  >
- <div className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
- workspaceTab === 'profile' ? 'bg-[#0047ab] text-white' : 'bg-slate-100 text-slate-400'
- }`}>
- <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
- <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
- <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+ <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+ <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
  </svg>
- </div>
- <div>
- <p className="font-medium">Account Settings</p>
- <p className="text-[11px] text-slate-500 mt-0.5">Name, email, password</p>
- </div>
+ <span>Account Settings</span>
  </button>
 
  {/* My Listing Tab */}
  <button
  type="button"
  onClick={() => setWorkspaceTab('listings')}
- className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all ${
+ className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
  workspaceTab === 'listings' 
- ? 'bg-blue-50 text-[#0047ab]' 
- : 'hover:bg-slate-50'
+ ? 'bg-slate-100 font-medium text-black' 
+ : 'hover:bg-slate-50 text-slate-700'
  }`}
  >
- <div className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
- workspaceTab === 'listings' ? 'bg-[#0047ab] text-white' : 'bg-slate-100 text-slate-400'
- }`}>
- <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
- <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+ <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
  </svg>
- </div>
- <div>
- <p className="font-medium">My Listing</p>
- <p className="text-[11px] text-slate-500 mt-0.5">Manage your listings</p>
- </div>
+ <span>My Listing</span>
  </button>
 
  {/* Message Tab */}
  <button
  type="button"
  onClick={() => setWorkspaceTab('messages')}
- className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all ${
+ className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
  workspaceTab === 'messages' 
- ? 'bg-blue-50 text-[#0047ab]' 
- : 'hover:bg-slate-50'
+ ? 'bg-slate-100 font-medium text-black' 
+ : 'hover:bg-slate-50 text-slate-700'
  }`}
  >
- <div className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
- workspaceTab === 'messages' ? 'bg-[#0047ab] text-white' : 'bg-slate-100 text-slate-400'
- }`}>
- <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
- <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+ <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
  </svg>
- </div>
- <div>
- <p className="font-medium">Message</p>
- <p className="text-[11px] text-slate-500 mt-0.5">Your inbox</p>
- </div>
+ <span>Message</span>
  </button>
 
  {/* Career Profile Tab */}
  <button
  type="button"
  onClick={() => setWorkspaceTab('career')}
- className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all ${
+ className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
  workspaceTab === 'career' 
- ? 'bg-blue-50 text-[#0047ab]' 
- : 'hover:bg-slate-50'
+ ? 'bg-slate-100 font-medium text-black' 
+ : 'hover:bg-slate-50 text-slate-700'
  }`}
  >
- <div className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
- workspaceTab === 'career' ? 'bg-[#0047ab] text-white' : 'bg-slate-100 text-slate-400'
- }`}>
- <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
- <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+ <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
  </svg>
- </div>
- <div>
- <p className="font-medium">Career Profile</p>
- <p className="text-[11px] text-slate-500 mt-0.5">For job seekers</p>
- </div>
+ <span>Career Profile</span>
  </button>
 
- {/* Company Info Tab */}
+ {/* Company Profile Tab */}
  <button
  type="button"
  onClick={() => setWorkspaceTab('company')}
- className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all ${
+ className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
  workspaceTab === 'company' 
- ? 'bg-blue-50 text-[#0047ab]' 
- : 'hover:bg-slate-50'
+ ? 'bg-slate-100 font-medium text-black' 
+ : 'hover:bg-slate-50 text-slate-700'
  }`}
  >
- <div className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
- workspaceTab === 'company' ? 'bg-[#0047ab] text-white' : 'bg-slate-100 text-slate-400'
- }`}>
- <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
- <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+ <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
  </svg>
- </div>
- <div>
- <p className="font-medium">Company Profile</p>
- <p className="text-[11px] text-slate-500 mt-0.5">For employers</p>
- </div>
+ <span>Company Profile</span>
  </button>
 
  {/* Delete Account */}
@@ -236,16 +201,12 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
      setTimeout(() => setAlertMessage(''), 4000);
    }
  }}
- className="w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all hover:bg-rose-50 text-rose-600"
+ className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all hover:bg-rose-50 text-rose-600"
  >
- <div className="h-7 w-7 rounded-lg flex items-center justify-center shrink-0 bg-rose-50 text-rose-500">
- <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
- <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+ <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
  </svg>
- </div>
- <div>
- <p className="font-medium">Delete Account</p>
- </div>
+ <span>Delete Account</span>
  </button>
 
  </nav>
@@ -271,57 +232,55 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  </div>
  )}
 
- <div>
+ <div className="flex items-center gap-2.5">
+ <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+ <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+ </svg>
  <h3 className="font-outfit text-base font-medium text-slate-900">Account Settings</h3>
- <p className="text-sm font-semibold text-slate-400 mt-0.5">Used for buying and selling across all categories</p>
  </div>
 
  {/* Profile Photo Upload */}
- <div className="flex items-center gap-6 pb-2">
- <div className="h-20 w-20 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden border border-slate-200 shrink-0">
+ <div className="flex items-center gap-5 pb-2">
+ <div className="h-16 w-16 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden border border-slate-200 shrink-0">
  {profilePhoto ? (
  <img src={profilePhoto} alt="Profile" className="h-full w-full object-cover" />
  ) : (
- <span className="text-2xl font-bold text-slate-400">{fullName.charAt(0).toUpperCase()}</span>
+ <span className="text-xl font-bold text-slate-400">{fullName.charAt(0).toUpperCase()}</span>
  )}
  </div>
  <div>
- <label className="cursor-pointer px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors inline-block ">
+ <label className="cursor-pointer px-4 py-1.5 bg-white border border-slate-800 rounded-full text-sm font-medium text-slate-900 hover:bg-slate-50 transition-colors inline-block">
  Upload Photo
  <input type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
  </label>
- {profilePhoto && (
- <button type="button" onClick={() => setProfilePhoto(null)} className="ml-3 px-4 py-2 bg-white border border-rose-200 text-rose-600 rounded-xl text-sm font-medium hover:bg-rose-50 transition-colors inline-block ">
- Delete Photo
- </button>
- )}
- <p className="text-[10px] font-semibold text-slate-400 mt-2 uppercase tracking-wide">JPG MAX SIZE 200 KB</p>
+ <p className="text-[10px] font-medium text-slate-500 mt-1.5 uppercase tracking-wide">JPG MAX SIZE 200 KB</p>
  </div>
  </div>
 
  {/* Form Input fields */}
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
  
- {/* Full Name */}
+ {/* Name */}
  <div className="space-y-1.5">
- <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Full Name</label>
+ <label className="text-xs font-medium text-slate-700">Name</label>
  <input
  type="text"
  value={fullName}
  onChange={(e) => setFullName(e.target.value)}
- className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+ className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-normal text-slate-800 focus:outline-none focus:border-slate-500 transition-all"
  />
  </div>
 
- {/* Email Address */}
+ {/* Email */}
  <div className="space-y-1.5">
- <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Email Address</label>
+ <label className="text-xs font-medium text-slate-700">Email</label>
  <div className="relative">
  <input
  type="email"
  value={emailAddress}
  readOnly
- className="w-full rounded-xl border border-slate-200 bg-slate-100 pl-4 pr-10 py-3 text-sm font-medium text-slate-500 focus:outline-none cursor-not-allowed"
+ className="w-full rounded-xl border border-slate-200 bg-white pl-4 pr-10 py-2.5 text-sm font-normal text-slate-700 focus:outline-none cursor-not-allowed"
  />
  {emailAddress && (
  <span className="absolute inset-y-0 right-3 flex items-center text-emerald-500" title="Verified">
@@ -333,128 +292,98 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  </div>
  </div>
 
- {/* Phone Number */}
+ {/* Phone */}
   <div className="space-y-1.5">
-    <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Phone Number</label>
-    <div className="flex">
-      <select
-        onChange={(e) => {
-          const val = phoneNumber.replace(/^\+\d+\s*/, '');
-          setPhoneNumber(e.target.value + ' ' + val);
-        }}
-        value={phoneNumber.match(/^\+\d+/) ? phoneNumber.match(/^\+\d+/)[0] : '+91'}
-        className="rounded-l-xl border border-r-0 border-slate-200 bg-slate-50 px-3 py-3 text-sm font-medium text-slate-600 focus:outline-none focus:border-[#0047ab] transition-all"
-      >
-        <option value="+91">🇮🇳 +91</option>
-        <option value="+47">🇳🇴 +47</option>
-        <option value="+1">🇺🇸 +1</option>
-        <option value="+44">🇬🇧 +44</option>
-      </select>
-      <div className="relative flex-1">
-        <input
-          type="tel"
-          maxLength={10}
-          value={phoneNumber.replace(/^\+\d+\s*/, '')}
-          onChange={(e) => {
-            const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
-            const codeMatch = phoneNumber.match(/^\+\d+/);
-            const code = codeMatch ? codeMatch[0] : '+91';
-            setPhoneNumber(code + ' ' + digits);
-          }}
-          placeholder="10 digit mobile number"
-          className="w-full rounded-r-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 pl-3 pr-10 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
-        />
-        {phoneNumber.replace(/^\+\d+\s*/, '').length === 10 && (
-          <span className="absolute inset-y-0 right-3 flex items-center text-emerald-500" title="Verified">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </span>
-        )}
-      </div>
-    </div>
-  </div>
-
-  {/* WhatsApp Number */}
-  <div className="space-y-1.5">
-    <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">WhatsApp Number</label>
-    <div className="flex">
-      <select
-        onChange={(e) => {
-          const val = whatsappNumber.replace(/^\+\d+\s*/, '');
-          setWhatsappNumber(e.target.value + ' ' + val);
-        }}
-        value={whatsappNumber.match(/^\+\d+/) ? whatsappNumber.match(/^\+\d+/)[0] : '+91'}
-        className="rounded-l-xl border border-r-0 border-slate-200 bg-slate-50 px-3 py-3 text-sm font-medium text-slate-600 focus:outline-none focus:border-[#0047ab] transition-all"
-      >
-        <option value="+91">🇮🇳 +91</option>
-        <option value="+47">🇳🇴 +47</option>
-        <option value="+1">🇺🇸 +1</option>
-        <option value="+44">🇬🇧 +44</option>
-      </select>
+    <label className="text-xs font-medium text-slate-700">Phone</label>
+    <div className="relative flex items-center rounded-xl border border-slate-200 bg-white focus-within:border-slate-500 transition-all">
+      <span className="pl-3.5 pr-2 text-sm text-slate-600 select-none shrink-0">+ 91</span>
       <input
         type="tel"
         maxLength={10}
-        value={whatsappNumber.replace(/^\+\d+\s*/, '')}
+        value={phoneNumber.replace(/^\+\d+\s*/, '').replace(/\D/g, '').slice(0, 10)}
         onChange={(e) => {
           const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
-          const codeMatch = whatsappNumber.match(/^\+\d+/);
-          const code = codeMatch ? codeMatch[0] : '+91';
-          setWhatsappNumber(code + ' ' + digits);
+          setPhoneNumber('+91 ' + digits);
         }}
-        placeholder="10 digit mobile number"
-        className="w-full rounded-r-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-3 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+        placeholder=""
+        className="w-full bg-transparent pr-10 py-2.5 text-sm font-normal text-slate-800 focus:outline-none"
+      />
+      {phoneNumber.replace(/^\+\d+\s*/, '').replace(/\D/g, '').length === 10 && (
+        <span className="absolute inset-y-0 right-3 flex items-center text-emerald-500" title="Verified">
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </span>
+      )}
+    </div>
+  </div>
+
+  {/* Whatsapp */}
+  <div className="space-y-1.5">
+    <label className="text-xs font-medium text-slate-700">Whatsapp</label>
+    <div className="flex items-center rounded-xl border border-slate-200 bg-white focus-within:border-slate-500 transition-all">
+      <span className="pl-3.5 pr-2 text-sm text-slate-600 select-none shrink-0">+ 91</span>
+      <input
+        type="tel"
+        maxLength={10}
+        value={whatsappNumber.replace(/^\+\d+\s*/, '').replace(/\D/g, '').slice(0, 10)}
+        onChange={(e) => {
+          const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+          setWhatsappNumber('+91 ' + digits);
+        }}
+        placeholder=""
+        className="w-full bg-transparent pr-4 py-2.5 text-sm font-normal text-slate-800 focus:outline-none"
       />
     </div>
   </div>
 
   {/* Location */}
   <div className="space-y-1.5">
-    <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Location</label>
+    <label className="text-xs font-medium text-slate-700">Location</label>
     <input
       type="text"
       value={location}
       onChange={(e) => setLocation(e.target.value)}
-      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-normal text-slate-800 focus:outline-none focus:border-slate-500 transition-all"
     />
   </div>
 
-  {/* LinkedIn */}
+  {/* Linked in */}
   <div className="space-y-1.5">
-    <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Linked in</label>
+    <label className="text-xs font-medium text-slate-700">Linked in</label>
     <input
       type="url"
       value={linkedinUrl}
       onChange={(e) => setLinkedinUrl(e.target.value)}
-      placeholder="https://linkedin.com/in/username"
-      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+      placeholder=""
+      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-normal text-slate-800 focus:outline-none focus:border-slate-500 transition-all"
     />
   </div>
 
  {/* Reset Password */}
- <div className="sm:col-span-2 space-y-3 pt-2">
- <label className="block text-xs font-medium text-slate-600 uppercase tracking-wide">Reset Password</label>
+ <div className="sm:col-span-2 space-y-2.5 pt-2">
+ <label className="block text-xs font-medium text-slate-700">Reset Password</label>
  <div className="max-w-sm space-y-2.5">
  <input
  type="password"
  value={oldPassword}
  onChange={(e) => setOldPassword(e.target.value)}
  placeholder="Old Password"
- className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+ className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-normal text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500 transition-all"
  />
  <input
  type="password"
  value={newPassword}
  onChange={(e) => setNewPassword(e.target.value)}
  placeholder="New Password"
- className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+ className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-normal text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500 transition-all"
  />
  <input
  type="password"
  value={confirmPassword}
  onChange={(e) => setConfirmPassword(e.target.value)}
  placeholder="Retype New Password"
- className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+ className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-normal text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500 transition-all"
  />
  </div>
  </div>
