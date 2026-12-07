@@ -152,17 +152,17 @@ export default function Navbar({
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleUserMenuClick('find-jobs')}
-                  className="w-full flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 text-left text-slate-700"
-                >
-                  Find Jobs
-                </button>
-                <button
-                  type="button"
                   onClick={() => handleUserMenuClick('profile')}
                   className="w-full flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 text-left text-slate-700"
                 >
                   My Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleUserMenuClick('find-jobs')}
+                  className="w-full flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 text-left text-slate-700"
+                >
+                  Find Jobs
                 </button>
                 <button
                   type="button"

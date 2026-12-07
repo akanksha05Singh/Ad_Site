@@ -17,7 +17,11 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
     return w;
   });
   const [websiteUrl, setWebsiteUrl] = useState(user?.website || '');
- const [location, setLocation] = useState('Bengaluru, Karnataka');
+ const [location, setLocation] = useState(user?.location || '');
+ const [linkedinUrl, setLinkedinUrl] = useState(user?.linkedin || '');
+ const [oldPassword, setOldPassword] = useState('');
+ const [newPassword, setNewPassword] = useState('');
+ const [confirmPassword, setConfirmPassword] = useState('');
  const [aboutMe, setAboutMe] = useState('Product-focused professional based in Bengaluru.');
  const [profilePhoto, setProfilePhoto] = useState(user?.profilePhoto || null);
  
@@ -296,7 +300,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  Delete Photo
  </button>
  )}
- <p className="text-[10px] font-semibold text-slate-400 mt-2 uppercase tracking-wide">JPG, GIF or PNG. Max size of 800K</p>
+ <p className="text-[10px] font-semibold text-slate-400 mt-2 uppercase tracking-wide">JPG MAX SIZE 200 KB</p>
  </div>
  </div>
 
@@ -409,9 +413,9 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
     </div>
   </div>
 
-  {/* City / Location */}
+  {/* Location */}
   <div className="space-y-1.5">
-    <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">City / Location</label>
+    <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Location</label>
     <input
       type="text"
       value={location}
@@ -420,27 +424,44 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
     />
   </div>
 
-  {/* Website URL */}
+  {/* LinkedIn */}
   <div className="space-y-1.5">
-    <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Company / Personal Website</label>
+    <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Linked in</label>
     <input
       type="url"
-      value={websiteUrl}
-      onChange={(e) => setWebsiteUrl(e.target.value)}
-      placeholder="https://example.com"
+      value={linkedinUrl}
+      onChange={(e) => setLinkedinUrl(e.target.value)}
+      placeholder="https://linkedin.com/in/username"
       className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
     />
   </div>
 
- {/* About Me (Full-width) */}
- <div className="sm:col-span-2 space-y-1.5">
- <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Me</label>
- <textarea
- rows={8}
- value={aboutMe}
- onChange={(e) => setAboutMe(e.target.value)}
- className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+ {/* Reset Password */}
+ <div className="sm:col-span-2 space-y-3 pt-2">
+ <label className="block text-xs font-medium text-slate-600 uppercase tracking-wide">Reset Password</label>
+ <div className="max-w-sm space-y-2.5">
+ <input
+ type="password"
+ value={oldPassword}
+ onChange={(e) => setOldPassword(e.target.value)}
+ placeholder="Old Password"
+ className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
  />
+ <input
+ type="password"
+ value={newPassword}
+ onChange={(e) => setNewPassword(e.target.value)}
+ placeholder="New Password"
+ className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+ />
+ <input
+ type="password"
+ value={confirmPassword}
+ onChange={(e) => setConfirmPassword(e.target.value)}
+ placeholder="Retype New Password"
+ className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+ />
+ </div>
  </div>
 
  </div>
