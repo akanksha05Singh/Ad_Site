@@ -336,7 +336,7 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
                   {/* Min */}
                   <div className="flex items-center gap-1.5">
                     <span className="text-slate-700 text-[13.5px] shrink-0">Min</span>
-                    <div className="relative flex-1 flex items-center h-10 rounded-lg border border-slate-300 bg-white focus-within:border-slate-500">
+                    <div className="relative flex-1 flex items-center h-10 rounded-lg border border-slate-300 bg-white overflow-hidden focus-within:border-slate-500">
                       <span className="pl-2.5 text-slate-600 text-[13px] select-none">₹</span>
                       <select
                         name="price"
@@ -359,7 +359,7 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
                   {/* Max */}
                   <div className="flex items-center gap-1.5">
                     <span className="text-slate-700 text-[13.5px] shrink-0">Max</span>
-                    <div className="relative flex-1 flex items-center h-10 rounded-lg border border-slate-300 bg-white focus-within:border-slate-500">
+                    <div className="relative flex-1 flex items-center h-10 rounded-lg border border-slate-300 bg-white overflow-hidden focus-within:border-slate-500">
                       <span className="pl-2.5 text-slate-600 text-[13px] select-none">₹</span>
                       <select
                         name="maxPrice"
@@ -483,7 +483,7 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
                 rows="7"
                 value={formData.description}
                 onChange={handleChange}
-                className="w-full p-3.5 rounded-xl border border-slate-300 text-slate-800 text-[13.5px] focus:outline-none focus:border-slate-500 resize-none"
+                className="w-full p-3.5 rounded-xl border border-slate-300 text-slate-800 text-[13.5px] focus:outline-none focus:border-slate-500 resize-y min-h-[120px]"
               />
             </div>
 
