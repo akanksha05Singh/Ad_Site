@@ -1,23 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../config';
-import { ALL_LOCATIONS } from '../constants/locations';
+import { INDIAN_STATES, CITIES } from '../constants/locations';
+import { OCCUPATIONS } from '../constants/occupations';
 import { SALARY_MIN_OPTIONS, SALARY_MAX_OPTIONS } from '../constants/salaries';
 
-const OCCUPATION_OPTIONS = [
-  'Engineer',
-  'Graphic Designer',
-  'Software Developer',
-  'Product Designer',
-  'Marketing Specialist',
-  'Plumber',
-  'Electrician',
-  'Sales Executive',
-  'Accountant',
-  'Customer Support',
-  'Other'
-];
-
-const LOCATION_OPTIONS = ALL_LOCATIONS;
+const OCCUPATION_OPTIONS = [...OCCUPATIONS, 'Others'];
 
 export default function ListingModal({ isOpen, onClose, onListingCreated, onListingUpdated, initialData, user }) {
   if (!isOpen) return null;
@@ -26,6 +13,7 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
     category: 'JOB',
     title: '',
     occupationCategory: 'Engineer',
+    customOccupation: '',
     location: '',
     price: '25,000',
     maxPrice: '35,000',
@@ -144,7 +132,9 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
       const payload = {
         title: formData.title,
         category: 'job',
-        occupationCategory: formData.occupationCategory,
+        occupationCategory: formData.occupationCategory === 'Others'
+          ? (formData.customOccupation?.trim() || 'Others')
+          : formData.occupationCategory,
         location: formData.location || 'Bangalore',
         price: parsedMinPrice,
         maxPrice: parsedMaxPrice,
@@ -313,9 +303,16 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
                     className="w-full h-10 px-3 pr-8 rounded-lg border border-slate-300 text-slate-700 bg-white text-[13.5px] focus:outline-none focus:border-slate-500 appearance-none cursor-pointer"
                   >
                     <option value="">Select location</option>
-                    {LOCATION_OPTIONS.map(loc => (
-                      <option key={loc} value={loc}>{loc}</option>
-                    ))}
+                    <optgroup label="States">
+                      {INDIAN_STATES.map(state => (
+                        <option key={state} value={state}>{state}</option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Cities">
+                      {CITIES.map(city => (
+                        <option key={city} value={city}>{city}</option>
+                      ))}
+                    </optgroup>
                   </select>
                   <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -325,6 +322,22 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
                 </div>
               </div>
             </div>
+
+            {formData.occupationCategory === 'Others' && (
+              <div>
+                <label className="block text-slate-800 text-[13.5px] font-medium mb-1">
+                  Specify Occupation<span className="text-red-500 font-bold ml-0.5">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="customOccupation"
+                  value={formData.customOccupation || ''}
+                  onChange={handleChange}
+                  placeholder="Enter occupation"
+                  className="w-full h-10 px-3 rounded-lg border border-slate-300 text-slate-800 placeholder-slate-400 text-[13.5px] focus:outline-none focus:border-slate-500"
+                />
+              </div>
+            )}
 
             {/* Row 3: Salary per month* (Min / Max) & Gender preference */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-end">

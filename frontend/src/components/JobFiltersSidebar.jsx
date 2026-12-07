@@ -1,5 +1,6 @@
 import React from 'react';
-import { TIER_1_CITIES, TIER_2_CITIES, INDIAN_STATES } from '../constants/locations';
+import { CITIES, INDIAN_STATES } from '../constants/locations';
+import { OCCUPATIONS } from '../constants/occupations';
 import { SALARY_MIN_OPTIONS, SALARY_MAX_OPTIONS } from '../constants/salaries';
 
 export default function JobFiltersSidebar({ filters, setFilters, onApply }) {
@@ -69,13 +70,10 @@ export default function JobFiltersSidebar({ filters, setFilters, onApply }) {
             onChange={handleChange}
             className="w-full h-8 px-2.5 pr-7 rounded-[6px] border border-slate-300 bg-white text-[13px] text-black appearance-none focus:border-slate-500 focus:outline-none transition-colors cursor-pointer"
           >
-            <option value="">Select</option>
-            <option value="Design">Design</option>
-            <option value="Technology">Technology</option>
-            <option value="Trades">Trades</option>
-            <option value="Healthcare">Healthcare</option>
-            <option value="Education">Education</option>
-            <option value="Sales">Sales</option>
+            <option value="">All</option>
+            {OCCUPATIONS.map(occ => (
+              <option key={occ} value={occ}>{occ}</option>
+            ))}
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -242,19 +240,16 @@ export default function JobFiltersSidebar({ filters, setFilters, onApply }) {
             onChange={handleChange}
             className="w-full h-8 px-2.5 pr-7 rounded-[6px] border border-slate-300 bg-white text-[13px] text-black appearance-none focus:border-slate-500 focus:outline-none transition-colors cursor-pointer"
           >
-            <option value="">Select</option>
+            <option value="">All</option>
             <optgroup label="States">
               {INDIAN_STATES.map(state => (
                 <option key={state} value={state}>{state}</option>
               ))}
             </optgroup>
             <optgroup label="Cities">
-              {[...TIER_1_CITIES, ...TIER_2_CITIES].map(city => (
+              {CITIES.map(city => (
                 <option key={city} value={city}>{city}</option>
               ))}
-            </optgroup>
-            <optgroup label="Other">
-              <option value="Remote">Work from home / Remote</option>
             </optgroup>
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
