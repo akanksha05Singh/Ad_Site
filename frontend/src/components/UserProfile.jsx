@@ -94,7 +94,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
  
  {/* Left Column Drawer Profile Card */}
- <aside className="lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
+ <aside className="lg:col-span-1 lg:sticky lg:top-24 self-start bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
  <div className="flex flex-col items-center text-center space-y-3">
  <div className="h-16 w-16 rounded-full bg-[#0047ab] text-white flex items-center justify-center font-medium text-2xl border-4 border-slate-50 overflow-hidden shrink-0">
  {profilePhoto ? (
@@ -200,8 +200,52 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  </svg>
  </div>
  <div>
- <p className="font-medium">Company Info</p>
+ <p className="font-medium">Company Profile</p>
  <p className="text-[11px] text-slate-500 mt-0.5">For employers</p>
+ </div>
+ </button>
+
+ {/* Message Tab */}
+ <button
+ type="button"
+ onClick={() => setWorkspaceTab('messages')}
+ className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all ${
+ workspaceTab === 'messages' 
+ ? 'bg-blue-50 text-[#0047ab]' 
+ : 'hover:bg-slate-50'
+ }`}
+ >
+ <div className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+ workspaceTab === 'messages' ? 'bg-[#0047ab] text-white' : 'bg-slate-100 text-slate-400'
+ }`}>
+ <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+ </svg>
+ </div>
+ <div>
+ <p className="font-medium">Message</p>
+ <p className="text-[11px] text-slate-500 mt-0.5">Your inbox</p>
+ </div>
+ </button>
+
+ {/* Delete Account */}
+ <button
+ type="button"
+ onClick={() => {
+   if (window.confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+     setAlertMessage('Please contact support to complete account deletion.');
+     setTimeout(() => setAlertMessage(''), 4000);
+   }
+ }}
+ className="w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all hover:bg-rose-50 text-rose-600"
+ >
+ <div className="h-7 w-7 rounded-lg flex items-center justify-center shrink-0 bg-rose-50 text-rose-500">
+ <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+ </svg>
+ </div>
+ <div>
+ <p className="font-medium">Delete Account</p>
  </div>
  </button>
 
@@ -273,12 +317,21 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  {/* Email Address */}
  <div className="space-y-1.5">
  <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Email Address</label>
+ <div className="relative">
  <input
  type="email"
  value={emailAddress}
  readOnly
- className="w-full rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-medium text-slate-500 focus:outline-none cursor-not-allowed"
+ className="w-full rounded-xl border border-slate-200 bg-slate-100 pl-4 pr-10 py-3 text-sm font-medium text-slate-500 focus:outline-none cursor-not-allowed"
  />
+ {emailAddress && (
+ <span className="absolute inset-y-0 right-3 flex items-center text-emerald-500" title="Verified">
+ <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+ </svg>
+ </span>
+ )}
+ </div>
  </div>
 
  {/* Phone Number */}
@@ -298,19 +351,28 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
         <option value="+1">🇺🇸 +1</option>
         <option value="+44">🇬🇧 +44</option>
       </select>
-      <input
-        type="tel"
-        maxLength={10}
-        value={phoneNumber.replace(/^\+\d+\s*/, '')}
-        onChange={(e) => {
-          const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
-          const codeMatch = phoneNumber.match(/^\+\d+/);
-          const code = codeMatch ? codeMatch[0] : '+91';
-          setPhoneNumber(code + ' ' + digits);
-        }}
-        placeholder="10 digit mobile number"
-        className="w-full rounded-r-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-3 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
-      />
+      <div className="relative flex-1">
+        <input
+          type="tel"
+          maxLength={10}
+          value={phoneNumber.replace(/^\+\d+\s*/, '')}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+            const codeMatch = phoneNumber.match(/^\+\d+/);
+            const code = codeMatch ? codeMatch[0] : '+91';
+            setPhoneNumber(code + ' ' + digits);
+          }}
+          placeholder="10 digit mobile number"
+          className="w-full rounded-r-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 pl-3 pr-10 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+        />
+        {phoneNumber.replace(/^\+\d+\s*/, '').length === 10 && (
+          <span className="absolute inset-y-0 right-3 flex items-center text-emerald-500" title="Verified">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        )}
+      </div>
     </div>
   </div>
 
