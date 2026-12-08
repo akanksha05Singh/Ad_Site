@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { API_BASE_URL } from '../config';
+import { ALL_LOCATIONS } from '../constants/locations';
 import MyListings from './MyListings';
 
 export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'profile', setWorkspaceTab }) {
@@ -26,6 +27,9 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  const [profilePhoto, setProfilePhoto] = useState(user?.profilePhoto || null);
  
  const [alertMessage, setAlertMessage] = useState('');
+ const [errorMessage, setErrorMessage] = useState('');
+ const [showDeleteModal, setShowDeleteModal] = useState(false);
+ const [isDeleting, setIsDeleting] = useState(false);
 
  const handlePhotoUpload = (e) => {
  if (e.target.files && e.target.files[0]) {
@@ -39,31 +43,30 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
 
  const handleSubmit = async (e) => {
   e.preventDefault();
-  
-  // Construct updated user object
-  const updatedUser = {
-  ...user,
-  name: fullName,
-  email: emailAddress,
-  phone: phoneNumber,
-     whatsapp: whatsappNumber,
-     website: websiteUrl,
-       companyName: companyName,
-  profilePhoto: profilePhoto,
-  avatar: profilePhoto
-  };
+  setErrorMessage('');
+  setAlertMessage('');
 
-  // Update parent states & localStorage
-  localStorage.setItem('user', JSON.stringify(updatedUser));
-  if (onProfileUpdate) {
-  onProfileUpdate(updatedUser);
+  const isChangingPassword = Boolean(oldPassword || newPassword || confirmPassword);
+  if (isChangingPassword) {
+    if (!oldPassword) {
+      setErrorMessage('Please enter your old password to set a new password.');
+      return;
+    }
+    if (!newPassword || newPassword.length < 6) {
+      setErrorMessage('New password must be at least 6 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setErrorMessage('New password and Retype New Password do not match.');
+      return;
+    }
   }
 
   // Persist to MongoDB database so it never vanishes on logout
   try {
     const token = localStorage.getItem('token');
     if (token) {
-      await fetch(`${API_BASE_URL}/api/auth/profile`, {
+      const res = await fetch(`${API_BASE_URL}/api/auth/profile`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -75,16 +78,73 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
           whatsapp: whatsappNumber,
           website: websiteUrl,
           companyName: companyName,
-          profilePhoto: profilePhoto
+          location: location,
+          linkedin: linkedinUrl,
+          profilePhoto: profilePhoto,
+          ...(isChangingPassword ? { oldPassword, newPassword } : {})
         })
       });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setErrorMessage(data.error || 'Failed to update profile');
+        return;
+      }
+      if (data.user) {
+        localStorage.setItem('user', JSON.stringify(data.user));
+        if (onProfileUpdate) onProfileUpdate(data.user);
+      }
+    } else {
+      const updatedUser = {
+        ...user,
+        name: fullName,
+        email: emailAddress,
+        phone: phoneNumber,
+        whatsapp: whatsappNumber,
+        website: websiteUrl,
+        companyName: companyName,
+        location: location,
+        linkedin: linkedinUrl,
+        profilePhoto: profilePhoto,
+        avatar: profilePhoto
+      };
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      if (onProfileUpdate) onProfileUpdate(updatedUser);
     }
   } catch (err) {
     console.error('Failed to sync profile to server:', err);
+    setErrorMessage('Failed to connect to server.');
+    return;
+  }
+
+  if (isChangingPassword) {
+    setOldPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
   }
 
   setAlertMessage('Changes saved successfully!');
   setTimeout(() => setAlertMessage(''), 3000);
+ };
+
+ const handleDeleteAccount = async () => {
+  setIsDeleting(true);
+  try {
+    const token = localStorage.getItem('token');
+    if (token) {
+      await fetch(`${API_BASE_URL}/api/auth/account`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+    }
+  } catch (err) {
+    console.error('Delete account error:', err);
+  } finally {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/';
+  }
  };
 
  return (
@@ -105,6 +165,19 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  <div>
  <h3 className="font-outfit font-medium text-base text-slate-900">{fullName}</h3>
  <p className="text-xs font-semibold text-slate-400 mt-0.5">{emailAddress}</p>
+ {linkedinUrl.trim() && (
+ <a
+ href={linkedinUrl.startsWith('http') ? linkedinUrl : `https://${linkedinUrl}`}
+ target="_blank"
+ rel="noopener noreferrer"
+ title="View LinkedIn Profile"
+ className="inline-flex items-center justify-center mt-2 text-[#0A66C2] hover:opacity-80 transition-opacity"
+ >
+ <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+ <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+ </svg>
+ </a>
+ )}
  </div>
  </div>
 
@@ -195,12 +268,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  {/* Delete Account */}
  <button
  type="button"
- onClick={() => {
-   if (window.confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
-     setAlertMessage('Please contact support to complete account deletion.');
-     setTimeout(() => setAlertMessage(''), 4000);
-   }
- }}
+ onClick={() => setShowDeleteModal(true)}
  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all hover:bg-rose-50 text-rose-600"
  >
  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -222,6 +290,16 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  {workspaceTab === 'profile' ? (
  <form onSubmit={handleSubmit} className="space-y-6">
  
+ {/* Error Feedback Message */}
+ {errorMessage && (
+ <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium rounded-xl flex items-center gap-2">
+ <svg className="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+ </svg>
+ <span>{errorMessage}</span>
+ </div>
+ )}
+
  {/* Alert Feedback Message */}
  {alertMessage && (
  <div className="p-3.5 bg-emerald-50 border border-emerald-250 text-emerald-700 text-sm font-medium rounded-xl flex items-center gap-2">
@@ -308,7 +386,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
         placeholder=""
         className="w-full bg-transparent pr-10 py-2.5 text-sm font-normal text-slate-800 focus:outline-none"
       />
-      {phoneNumber.replace(/^\+\d+\s*/, '').replace(/\D/g, '').length === 10 && (
+      {user?.phoneVerified && phoneNumber === user?.phone && (
         <span className="absolute inset-y-0 right-3 flex items-center text-emerald-500" title="Verified">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -340,24 +418,43 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
   {/* Location */}
   <div className="space-y-1.5">
     <label className="text-xs font-medium text-slate-700">Location</label>
-    <input
-      type="text"
+    <select
       value={location}
       onChange={(e) => setLocation(e.target.value)}
       className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-normal text-slate-800 focus:outline-none focus:border-slate-500 transition-all"
-    />
+    >
+      <option value="">Select Location</option>
+      {ALL_LOCATIONS.map((loc) => (
+        <option key={loc} value={loc}>{loc}</option>
+      ))}
+    </select>
   </div>
 
   {/* Linked in */}
   <div className="space-y-1.5">
     <label className="text-xs font-medium text-slate-700">Linked in</label>
-    <input
-      type="url"
-      value={linkedinUrl}
-      onChange={(e) => setLinkedinUrl(e.target.value)}
-      placeholder=""
-      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-normal text-slate-800 focus:outline-none focus:border-slate-500 transition-all"
-    />
+    <div className="relative">
+      <input
+        type="url"
+        value={linkedinUrl}
+        onChange={(e) => setLinkedinUrl(e.target.value)}
+        placeholder="https://linkedin.com/in/username"
+        className={`w-full rounded-xl border border-slate-200 bg-white pl-4 ${linkedinUrl.trim() ? 'pr-10' : 'pr-4'} py-2.5 text-sm font-normal text-slate-800 focus:outline-none focus:border-slate-500 transition-all`}
+      />
+      {linkedinUrl.trim() && (
+        <a
+          href={linkedinUrl.startsWith('http') ? linkedinUrl : `https://${linkedinUrl}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open LinkedIn Profile"
+          className="absolute inset-y-0 right-3 flex items-center text-[#0A66C2] hover:opacity-80 transition-opacity"
+        >
+          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+          </svg>
+        </a>
+      )}
+    </div>
   </div>
 
  {/* Reset Password */}
@@ -488,6 +585,41 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  </div>
 
  </div>
+
+ {/* Delete Account Confirmation Modal */}
+ {showDeleteModal && (
+ <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+ <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl">
+ <div className="flex items-center gap-3 text-rose-600">
+ <svg className="w-6 h-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+ </svg>
+ <h3 className="font-outfit text-lg font-semibold text-slate-900">Delete Account</h3>
+ </div>
+ <p className="text-sm text-slate-600">
+ Are you sure you want to permanently delete your account? This action cannot be undone and all your data will be removed.
+ </p>
+ <div className="flex items-center justify-end gap-3 pt-2">
+ <button
+ type="button"
+ onClick={() => setShowDeleteModal(false)}
+ disabled={isDeleting}
+ className="px-4 py-2 rounded-full border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+ >
+ Cancel
+ </button>
+ <button
+ type="button"
+ onClick={handleDeleteAccount}
+ disabled={isDeleting}
+ className="px-4 py-2 rounded-full bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 transition-colors disabled:opacity-50"
+ >
+ {isDeleting ? 'Deleting...' : 'Permanently Delete'}
+ </button>
+ </div>
+ </div>
+ </div>
+ )}
 
  </div>
  );

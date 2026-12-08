@@ -15,6 +15,10 @@ const sanitizeUser = (user) => {
     whatsapp: user.whatsapp || '',
     website: user.website || '',
     companyName: user.companyName || '',
+    location: user.location || '',
+    linkedin: user.linkedin || '',
+    isVerified: Boolean(user.isVerified),
+    phoneVerified: Boolean(user.phoneVerified),
     role: user.role,
     bookmarks: user.bookmarks,
     createdAt: user.createdAt
@@ -231,15 +235,35 @@ router.put('/profile', async (req, res) => {
       return res.status(404).json({ success: false, error: 'User not found' });
     }
 
-    const { name, phone, whatsapp, website, companyName, profilePhoto } = req.body;
+    const { name, phone, whatsapp, website, companyName, profilePhoto, location, linkedin, oldPassword, newPassword } = req.body;
     if (name) user.name = name;
-    if (phone !== undefined) user.phone = phone;
+    if (phone !== undefined) {
+      if (phone !== user.phone) {
+        user.phoneVerified = false;
+      }
+      user.phone = phone;
+    }
     if (whatsapp !== undefined) user.whatsapp = whatsapp;
     if (website !== undefined) user.website = website;
     if (companyName !== undefined) user.companyName = companyName;
+    if (location !== undefined) user.location = location;
+    if (linkedin !== undefined) user.linkedin = linkedin;
     if (profilePhoto !== undefined) {
       user.profilePhoto = profilePhoto;
       user.avatar = profilePhoto; // Also set avatar so it syncs everywhere
+    }
+
+    if (newPassword) {
+      if (!oldPassword) {
+        return res.status(400).json({ success: false, error: 'Old password is required to set a new password' });
+      }
+      if (!user.matchPassword(oldPassword)) {
+        return res.status(400).json({ success: false, error: 'Incorrect old password' });
+      }
+      if (newPassword.length < 6) {
+        return res.status(400).json({ success: false, error: 'New password must be at least 6 characters' });
+      }
+      user.passwordHash = User.hashPassword(newPassword);
     }
 
     await user.save();
@@ -251,6 +275,29 @@ router.put('/profile', async (req, res) => {
   } catch (error) {
     console.error('Update profile error:', error);
     return res.status(500).json({ success: false, error: 'Failed to update profile' });
+  }
+});
+
+// @route   DELETE /api/auth/account
+// @desc    Permanently delete user account
+// @access  Private
+router.delete('/account', async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ success: false, error: 'Not authorized, token missing' });
+    }
+
+    const token = authHeader.split(' ')[1];
+    const deletedUser = await User.findByIdAndDelete(token);
+    if (!deletedUser) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+
+    return res.status(200).json({ success: true, message: 'Account permanently deleted' });
+  } catch (error) {
+    console.error('Delete account error:', error);
+    return res.status(500).json({ success: false, error: 'Failed to delete account' });
   }
 });
 

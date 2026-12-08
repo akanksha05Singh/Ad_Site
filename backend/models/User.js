@@ -71,6 +71,18 @@ const UserSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  phoneVerified: {
+    type: Boolean,
+    default: false
+  },
+  location: {
+    type: String,
+    default: ''
+  },
+  linkedin: {
+    type: String,
+    default: ''
+  },
   verificationToken: {
     type: String
   },
