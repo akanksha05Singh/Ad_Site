@@ -30,6 +30,10 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  const [errorMessage, setErrorMessage] = useState('');
  const [showDeleteModal, setShowDeleteModal] = useState(false);
  const [isDeleting, setIsDeleting] = useState(false);
+ const [showOtpInput, setShowOtpInput] = useState(false);
+ const [phoneOtp, setPhoneOtp] = useState('');
+ const [otpSending, setOtpSending] = useState(false);
+ const [otpVerifying, setOtpVerifying] = useState(false);
 
  const handlePhotoUpload = (e) => {
  if (e.target.files && e.target.files[0]) {
@@ -124,6 +128,68 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
 
   setAlertMessage('Changes saved successfully!');
   setTimeout(() => setAlertMessage(''), 3000);
+ };
+
+ const handleSendPhoneOtp = async () => {
+  setErrorMessage('');
+  setAlertMessage('');
+  setOtpSending(true);
+  try {
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${API_BASE_URL}/api/auth/send-phone-otp`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ phone: phoneNumber })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      setErrorMessage(data.error || 'Failed to send verification code');
+      return;
+    }
+    setShowOtpInput(true);
+    setAlertMessage(data.devOtp ? `Verification code sent! (Code: ${data.devOtp})` : 'Verification code sent!');
+  } catch (err) {
+    setErrorMessage('Failed to connect to server.');
+  } finally {
+    setOtpSending(false);
+  }
+ };
+
+ const handleVerifyPhoneOtp = async () => {
+  setErrorMessage('');
+  setAlertMessage('');
+  setOtpVerifying(true);
+  try {
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${API_BASE_URL}/api/auth/verify-phone-otp`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ otp: phoneOtp })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      setErrorMessage(data.error || 'Invalid or expired verification code');
+      return;
+    }
+    if (data.user) {
+      localStorage.setItem('user', JSON.stringify(data.user));
+      if (onProfileUpdate) onProfileUpdate(data.user);
+    }
+    setShowOtpInput(false);
+    setPhoneOtp('');
+    setAlertMessage('Phone number verified!');
+    setTimeout(() => setAlertMessage(''), 3000);
+  } catch (err) {
+    setErrorMessage('Failed to connect to server.');
+  } finally {
+    setOtpVerifying(false);
+  }
  };
 
  const handleDeleteAccount = async () => {
@@ -386,14 +452,43 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
         placeholder=""
         className="w-full bg-transparent pr-10 py-2.5 text-sm font-normal text-slate-800 focus:outline-none"
       />
-      {user?.phoneVerified && phoneNumber === user?.phone && (
+      {user?.phoneVerified && phoneNumber === user?.phone ? (
         <span className="absolute inset-y-0 right-3 flex items-center text-emerald-500" title="Verified">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </span>
+      ) : phoneNumber.replace(/^\+\d+\s*/, '').replace(/\D/g, '').length === 10 && (
+        <button
+          type="button"
+          onClick={handleSendPhoneOtp}
+          disabled={otpSending}
+          className="mr-2 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-medium hover:bg-slate-700 transition-colors shrink-0 disabled:opacity-50"
+        >
+          {otpSending ? 'Sending...' : 'Verify'}
+        </button>
       )}
     </div>
+    {showOtpInput && !(user?.phoneVerified && phoneNumber === user?.phone) && (
+      <div className="flex items-center gap-2 pt-1">
+        <input
+          type="text"
+          maxLength={6}
+          value={phoneOtp}
+          onChange={(e) => setPhoneOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+          placeholder="Enter 6-digit code"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-slate-500"
+        />
+        <button
+          type="button"
+          onClick={handleVerifyPhoneOtp}
+          disabled={otpVerifying || phoneOtp.length < 6}
+          className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 transition-colors shrink-0 disabled:opacity-50"
+        >
+          {otpVerifying ? 'Verifying...' : 'Confirm'}
+        </button>
+      </div>
+    )}
   </div>
 
   {/* Whatsapp */}

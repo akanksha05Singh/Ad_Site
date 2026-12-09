@@ -75,6 +75,12 @@ const UserSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  phoneOtp: {
+    type: String
+  },
+  phoneOtpExpiry: {
+    type: Date
+  },
   location: {
     type: String,
     default: ''

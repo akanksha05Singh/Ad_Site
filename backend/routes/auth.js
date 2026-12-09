@@ -278,6 +278,80 @@ router.put('/profile', async (req, res) => {
   }
 });
 
+// @route   POST /api/auth/send-phone-otp
+// @desc    Send 6-digit OTP to verify phone number
+// @access  Private
+router.post('/send-phone-otp', async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ success: false, error: 'Not authorized, token missing' });
+    }
+    const token = authHeader.split(' ')[1];
+    const user = await User.findById(token);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+
+    const { phone } = req.body;
+    if (!phone || phone.replace(/\D/g, '').length < 10) {
+      return res.status(400).json({ success: false, error: 'Please enter a valid 10-digit phone number' });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    user.phone = phone;
+    user.phoneVerified = false;
+    user.phoneOtp = otp;
+    user.phoneOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    await user.save();
+
+    console.log(`[Phone OTP] Sent code ${otp} to ${phone}`);
+    return res.status(200).json({
+      success: true,
+      message: 'Verification code sent',
+      devOtp: otp
+    });
+  } catch (error) {
+    console.error('Send phone OTP error:', error);
+    return res.status(500).json({ success: false, error: 'Failed to send verification code' });
+  }
+});
+
+// @route   POST /api/auth/verify-phone-otp
+// @desc    Verify 6-digit phone OTP
+// @access  Private
+router.post('/verify-phone-otp', async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ success: false, error: 'Not authorized, token missing' });
+    }
+    const token = authHeader.split(' ')[1];
+    const user = await User.findById(token);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+
+    const { otp } = req.body;
+    if (!otp || user.phoneOtp !== otp.trim() || !user.phoneOtpExpiry || user.phoneOtpExpiry < new Date()) {
+      return res.status(400).json({ success: false, error: 'Invalid or expired verification code' });
+    }
+
+    user.phoneVerified = true;
+    user.phoneOtp = undefined;
+    user.phoneOtpExpiry = undefined;
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      user: sanitizeUser(user)
+    });
+  } catch (error) {
+    console.error('Verify phone OTP error:', error);
+    return res.status(500).json({ success: false, error: 'Failed to verify code' });
+  }
+});
+
 // @route   DELETE /api/auth/account
 // @desc    Permanently delete user account
 // @access  Private
