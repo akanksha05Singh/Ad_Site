@@ -394,10 +394,21 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  )}
  </div>
  <div>
+ <div className="flex items-center gap-2.5">
  <label className="cursor-pointer px-4 py-1.5 bg-white border border-slate-800 rounded-full text-sm font-medium text-slate-900 hover:bg-slate-50 transition-colors inline-block">
  Upload Photo
  <input type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
  </label>
+ {profilePhoto && (
+ <button
+ type="button"
+ onClick={() => setProfilePhoto('')}
+ className="px-4 py-1.5 bg-white border border-rose-200 rounded-full text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors"
+ >
+ Delete Photo
+ </button>
+ )}
+ </div>
  <p className="text-[10px] font-medium text-slate-500 mt-1.5 uppercase tracking-wide">JPG MAX SIZE 200 KB</p>
  </div>
  </div>
