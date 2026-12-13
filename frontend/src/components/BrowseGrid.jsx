@@ -154,9 +154,9 @@ export default function BrowseGrid({
         const data = await response.json();
 
         if (active) {
-          if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+          if (data.success && Array.isArray(data.data)) {
             setListings(data.data);
-            setExpandedCardId(prev => initialExpandedId || prev || data.data[0]._id);
+            setExpandedCardId(prev => initialExpandedId || prev || (data.data[0]?._id || null));
           } else {
             setListings(MOCK_LISTINGS);
             setExpandedCardId(prev => initialExpandedId || prev || MOCK_LISTINGS[0]._id);
