@@ -34,15 +34,55 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  const [phoneOtp, setPhoneOtp] = useState('');
  const [otpSending, setOtpSending] = useState(false);
  const [otpVerifying, setOtpVerifying] = useState(false);
+ const [cropImageSrc, setCropImageSrc] = useState(null);
+ const [cropZoom, setCropZoom] = useState(1);
+ const [cropOffset, setCropOffset] = useState({ x: 0, y: 0 });
+ const [cropRotation, setCropRotation] = useState(0);
+ const [isDraggingCrop, setIsDraggingCrop] = useState(false);
+ const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
  const handlePhotoUpload = (e) => {
- if (e.target.files && e.target.files[0]) {
- const reader = new FileReader();
- reader.onload = (e) => {
- setProfilePhoto(e.target.result);
+  if (e.target.files && e.target.files[0]) {
+   const reader = new FileReader();
+   reader.onload = (ev) => {
+    setCropImageSrc(ev.target.result);
+    setCropZoom(1);
+    setCropOffset({ x: 0, y: 0 });
+    setCropRotation(0);
+   };
+   reader.readAsDataURL(e.target.files[0]);
+   e.target.value = '';
+  }
  };
- reader.readAsDataURL(e.target.files[0]);
- }
+
+ const handleApplyCrop = () => {
+  if (!cropImageSrc) return;
+  const img = new Image();
+  img.onload = () => {
+   const size = 300;
+   const canvas = document.createElement('canvas');
+   canvas.width = size;
+   canvas.height = size;
+   const ctx = canvas.getContext('2d');
+
+   ctx.fillStyle = '#ffffff';
+   ctx.fillRect(0, 0, size, size);
+
+   const baseScale = Math.max(size / img.width, size / img.height);
+   const scale = baseScale * cropZoom;
+
+   ctx.save();
+   ctx.translate(size / 2 + cropOffset.x, size / 2 + cropOffset.y);
+   ctx.rotate((cropRotation * Math.PI) / 180);
+   ctx.scale(scale, scale);
+   ctx.drawImage(img, -img.width / 2, -img.height / 2);
+   ctx.restore();
+
+   const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+   setProfilePhoto(croppedDataUrl);
+   setCropImageSrc(null);
+  };
+  img.src = cropImageSrc;
  };
 
  const isValidLinkedInUrl = (url) => {
@@ -715,6 +755,105 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  </div>
 
  </div>
+
+ {/* Photo Crop & Position Modal */}
+ {cropImageSrc && (
+ <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 select-none">
+ <div className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-6 space-y-4 shadow-xl">
+ <div className="flex items-center justify-between">
+ <h3 className="font-outfit text-base font-semibold text-slate-900">Upload Profile Picture</h3>
+ <button
+ type="button"
+ onClick={() => setCropImageSrc(null)}
+ className="text-slate-400 hover:text-slate-600"
+ >
+ <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+ </svg>
+ </button>
+ </div>
+ <p className="text-xs text-slate-500">Drag to position your photo and use the slider to zoom.</p>
+
+ {/* Crop Frame */}
+ <div
+ className="relative mx-auto w-[260px] h-[260px] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 cursor-grab active:cursor-grabbing"
+ onMouseDown={(e) => {
+ setIsDraggingCrop(true);
+ setDragStart({ x: e.clientX - cropOffset.x, y: e.clientY - cropOffset.y });
+ }}
+ onMouseMove={(e) => {
+ if (!isDraggingCrop) return;
+ setCropOffset({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y });
+ }}
+ onMouseUp={() => setIsDraggingCrop(false)}
+ onMouseLeave={() => setIsDraggingCrop(false)}
+ onTouchStart={(e) => {
+ const touch = e.touches[0];
+ setIsDraggingCrop(true);
+ setDragStart({ x: touch.clientX - cropOffset.x, y: touch.clientY - cropOffset.y });
+ }}
+ onTouchMove={(e) => {
+ if (!isDraggingCrop) return;
+ const touch = e.touches[0];
+ setCropOffset({ x: touch.clientX - dragStart.x, y: touch.clientY - dragStart.y });
+ }}
+ onTouchEnd={() => setIsDraggingCrop(false)}
+ >
+ <img
+ src={cropImageSrc}
+ alt="Crop preview"
+ draggable={false}
+ className="w-full h-full object-cover pointer-events-none"
+ style={{
+ transform: `translate(${cropOffset.x}px, ${cropOffset.y}px) rotate(${cropRotation}deg) scale(${cropZoom})`,
+ transformOrigin: 'center center'
+ }}
+ />
+ <div className="absolute inset-0 pointer-events-none rounded-full border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
+ </div>
+
+ {/* Zoom & Rotate Controls */}
+ <div className="flex items-center gap-3 pt-1">
+ <input
+ type="range"
+ min="1"
+ max="3"
+ step="0.05"
+ value={cropZoom}
+ onChange={(e) => setCropZoom(parseFloat(e.target.value))}
+ className="flex-1 accent-slate-900 cursor-pointer"
+ />
+ <button
+ type="button"
+ onClick={() => setCropRotation((r) => (r + 90) % 360)}
+ title="Rotate 90°"
+ className="p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors"
+ >
+ <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+ <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+ </svg>
+ </button>
+ </div>
+
+ <div className="flex items-center justify-end gap-2.5 pt-2">
+ <button
+ type="button"
+ onClick={() => setCropImageSrc(null)}
+ className="px-4 py-2 rounded-full border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+ >
+ Cancel
+ </button>
+ <button
+ type="button"
+ onClick={handleApplyCrop}
+ className="px-5 py-2 rounded-full bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition-colors"
+ >
+ Upload
+ </button>
+ </div>
+ </div>
+ </div>
+ )}
 
  {/* Delete Account Confirmation Modal */}
  {showDeleteModal && (
