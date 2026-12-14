@@ -70,13 +70,13 @@ export default function ListingCard({ listing, forceExpanded = false, onSelect, 
       });
       const data = await res.json();
       if (res.ok && data.success) {
+        // Always persist updated bookmarks to localStorage so refresh keeps them
+        const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+        storedUser.bookmarks = data.bookmarks;
+        localStorage.setItem('user', JSON.stringify(storedUser));
         // Notify parent to update user state so ALL pages and cards stay synced
         if (onBookmarkChange) {
           onBookmarkChange(data.bookmarks);
-        } else {
-          const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
-          storedUser.bookmarks = data.bookmarks;
-          localStorage.setItem('user', JSON.stringify(storedUser));
         }
       }
     } catch (err) {
