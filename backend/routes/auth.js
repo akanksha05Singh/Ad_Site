@@ -247,7 +247,13 @@ router.put('/profile', async (req, res) => {
     if (website !== undefined) user.website = website;
     if (companyName !== undefined) user.companyName = companyName;
     if (location !== undefined) user.location = location;
-    if (linkedin !== undefined) user.linkedin = linkedin;
+    if (linkedin !== undefined) {
+      const trimmedLinkedin = linkedin.trim();
+      if (trimmedLinkedin && !/^(https?:\/\/)?(www\.)?linkedin\.com\/(in|company|pub|school)\/[a-zA-Z0-9_-]+/i.test(trimmedLinkedin)) {
+        return res.status(400).json({ success: false, error: 'Please enter a valid LinkedIn URL (e.g., https://linkedin.com/in/username)' });
+      }
+      user.linkedin = trimmedLinkedin;
+    }
     if (profilePhoto !== undefined) {
       user.profilePhoto = profilePhoto;
       user.avatar = profilePhoto; // Also set avatar so it syncs everywhere

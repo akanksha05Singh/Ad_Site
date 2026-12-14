@@ -45,10 +45,20 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  }
  };
 
+ const isValidLinkedInUrl = (url) => {
+  if (!url || !url.trim()) return false;
+  return /^(https?:\/\/)?(www\.)?linkedin\.com\/(in|company|pub|school)\/[a-zA-Z0-9_-]+/i.test(url.trim());
+ };
+
  const handleSubmit = async (e) => {
   e.preventDefault();
   setErrorMessage('');
   setAlertMessage('');
+
+  if (linkedinUrl.trim() && !isValidLinkedInUrl(linkedinUrl)) {
+    setErrorMessage('Please enter a valid LinkedIn URL (e.g., https://linkedin.com/in/username).');
+    return;
+  }
 
   const isChangingPassword = Boolean(oldPassword || newPassword || confirmPassword);
   if (isChangingPassword) {
@@ -231,7 +241,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  <div>
  <h3 className="font-outfit font-medium text-base text-slate-900">{fullName}</h3>
  <p className="text-xs font-semibold text-slate-400 mt-0.5">{emailAddress}</p>
- {linkedinUrl.trim() && (
+ {isValidLinkedInUrl(linkedinUrl) && (
  <a
  href={linkedinUrl.startsWith('http') ? linkedinUrl : `https://${linkedinUrl}`}
  target="_blank"
@@ -545,21 +555,35 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
         value={linkedinUrl}
         onChange={(e) => setLinkedinUrl(e.target.value)}
         placeholder="https://linkedin.com/in/username"
-        className={`w-full rounded-xl border border-slate-200 bg-white pl-4 ${linkedinUrl.trim() ? 'pr-10' : 'pr-4'} py-2.5 text-sm font-normal text-slate-800 focus:outline-none focus:border-slate-500 transition-all`}
+        className={`w-full rounded-xl border border-slate-200 bg-white pl-4 ${linkedinUrl.trim() ? 'pr-16' : 'pr-4'} py-2.5 text-sm font-normal text-slate-800 focus:outline-none focus:border-slate-500 transition-all`}
       />
-      {linkedinUrl.trim() && (
-        <a
-          href={linkedinUrl.startsWith('http') ? linkedinUrl : `https://${linkedinUrl}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Open LinkedIn Profile"
-          className="absolute inset-y-0 right-3 flex items-center text-[#0A66C2] hover:opacity-80 transition-opacity"
-        >
-          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-          </svg>
-        </a>
-      )}
+      <div className="absolute inset-y-0 right-3 flex items-center gap-2">
+        {isValidLinkedInUrl(linkedinUrl) && (
+          <a
+            href={linkedinUrl.startsWith('http') ? linkedinUrl : `https://${linkedinUrl}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open LinkedIn Profile"
+            className="flex items-center text-[#0A66C2] hover:opacity-80 transition-opacity"
+          >
+            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+            </svg>
+          </a>
+        )}
+        {linkedinUrl.trim() && (
+          <button
+            type="button"
+            onClick={() => setLinkedinUrl('')}
+            title="Delete LinkedIn URL"
+            className="text-slate-400 hover:text-rose-600 transition-colors p-0.5"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        )}
+      </div>
     </div>
   </div>
 

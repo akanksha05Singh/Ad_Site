@@ -104,7 +104,7 @@ router.get('/', async (req, res) => {
     const total = await Listing.countDocuments(query);
 
     const listings = await Listing.find(query)
-      .populate('owner', 'name email avatar role')
+      .populate('owner', 'name email avatar role linkedin')
       .sort({ createdAt: -1 })
       .skip(startIndex)
       .limit(limitNum);
