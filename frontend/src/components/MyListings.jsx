@@ -215,6 +215,7 @@ export default function MyListings({ user }) {
                           : `₹${Number(listing.price || 0).toLocaleString('en-IN')}`}
                       </span>
                       {listing.employmentType && <span><strong className="text-slate-800 font-medium">Type:</strong> {listing.employmentType}</span>}
+                      {listing.gender && <span><strong className="text-slate-800 font-medium">Gender:</strong> {listing.gender}</span>}
                     </div>
                     {listing.description && (
                       <p className="text-slate-700 leading-relaxed whitespace-pre-line">{listing.description}</p>
