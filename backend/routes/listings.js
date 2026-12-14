@@ -203,8 +203,10 @@ router.put('/:id', async (req, res) => {
       return res.status(404).json({ success: false, error: 'Listing not found' });
     }
 
-    // Check ownership (only owner or admin can edit)
-    if (listing.owner && listing.owner.toString() !== user._id.toString() && user.role !== 'admin') {
+    // Check ownership (only owner, matching contactEmail, or admin can edit)
+    const isOwner = listing.owner && listing.owner.toString() === user._id.toString();
+    const isSameEmail = listing.contactEmail && user.email && listing.contactEmail.toLowerCase() === user.email.toLowerCase();
+    if (!isOwner && !isSameEmail && user.role !== 'admin') {
       return res.status(403).json({ success: false, error: 'Forbidden: You do not own this listing' });
     }
 
@@ -229,7 +231,7 @@ router.put('/:id', async (req, res) => {
     });
   } catch (error) {
     console.error('Error updating listing:', error);
-    return res.status(500).json({ success: false, error: 'Server error updating listing' });
+    return res.status(500).json({ success: false, error: error.message || 'Server error updating listing' });
   }
 });
 
