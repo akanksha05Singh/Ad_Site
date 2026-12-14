@@ -10,6 +10,7 @@ export default function MyListings({ user }) {
  // Editing state
  const [isEditOpen, setIsEditOpen] = useState(false);
  const [selectedListing, setSelectedListing] = useState(null);
+ const [expandedId, setExpandedId] = useState(null);
 
  const fetchMyListings = async () => {
  setLoading(true);
@@ -102,127 +103,134 @@ export default function MyListings({ user }) {
   };
 
   return (
-    <div className="space-y-6">
- {/* Title */}
- <div className="flex items-center justify-between">
- <div>
- <h2 className="font-outfit text-2xl font-medium text-slate-900">Manage Listings</h2>
- <p className="text-sm text-slate-500">Edit, remove, or check the status of your advertisements and jobs.</p>
- </div>
- <button
- onClick={fetchMyListings}
- className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 text-sm font-normal text-slate-600 hover:bg-slate-50"
- >
- <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
- <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17" />
- </svg>
- Refresh List
- </button>
- </div>
+    <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+          </svg>
+          <h3 className="font-outfit text-base font-medium text-slate-900">My Listing</h3>
+        </div>
+        <button
+          onClick={fetchMyListings}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-normal text-slate-600 hover:bg-slate-50"
+        >
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17" />
+          </svg>
+          Refresh
+        </button>
+      </div>
 
- {/* Main Table */}
- {loading ? (
- <div className="text-center py-12 bg-white rounded-3xl border border-slate-200 animate-pulse space-y-4">
- <div className="h-6 w-1/4 bg-slate-100 rounded-lg mx-auto" />
- <div className="h-20 w-4/5 bg-slate-100 rounded-lg mx-auto" />
- </div>
- ) : error ? (
- <div className="p-4 bg-red-50 border border-red-100 text-sm text-red-700 rounded-2xl">
- {error}
- </div>
- ) : listings.length === 0 ? (
- <div className="w-full text-center py-16 bg-white rounded-3xl border border-slate-200 px-4">
- <div className="mx-auto w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 mb-3 border border-slate-100">
- <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
- <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
- </svg>
- </div>
- <h3 className="font-outfit text-lg font-medium text-slate-900 mb-1">No postings found</h3>
- <p className="text-slate-500 max-w-sm mx-auto text-sm">
- You haven't posted any classified ads or job openings yet. Click 'Post an Ad' at the top to publish one.
- </p>
- </div>
- ) : (
- <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
- <div className="overflow-x-auto">
- <table className="w-full text-left border-collapse">
- <thead>
- <tr className="bg-slate-50 border-b border-slate-100 text-sm font-normal text-slate-400 uppercase tracking-wider">
- <th className="px-6 py-4">Title</th>
- <th className="px-6 py-4">Category</th>
- <th className="px-6 py-4">Price / Salary</th>
- <th className="px-6 py-4">Location</th>
- <th className="px-6 py-4">Status / Expiry</th>
- <th className="px-6 py-4 text-right">Actions</th>
- </tr>
- </thead>
- <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
- {listings.map((listing) => (
- <tr key={listing._id} className="hover:bg-slate-50/50 transition-colors">
- <td className="px-6 py-4 font-medium text-slate-900">{listing.title}</td>
- <td className="px-6 py-4">
- <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-sm font-normal ${
- listing.category === 'job' 
- ? 'bg-emerald-50 text-emerald-700' 
- : 'bg-indigo-50 text-indigo-700'
- }`}>
- {listing.category === 'job' ? 'Job' : 'Ad'}
- </span>
- </td>
- <td className="px-6 py-4 font-medium text-slate-900 tabular-nums">
- {listing.category === 'job' 
- ? `₹${Number(listing.price || 0).toLocaleString('en-IN')}${listing.maxPrice ? ` - ₹${Number(listing.maxPrice).toLocaleString('en-IN')}` : ''} / month` 
- : `₹${Number(listing.price || 0).toLocaleString('en-IN')}`}
- </td>
- <td className="px-6 py-4 font-medium text-slate-500">{listing.location}</td>
- <td className="px-6 py-4">
-  {(() => {
-    if (listing.status === 'pending') {
-      return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide text-amber-700 bg-amber-50">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-          Pending Review
-        </span>
-      );
-    }
-    const expiry = getExpiryInfo(listing.createdAt);
-    return (
-      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide ${expiry.color} ${expiry.bg}`}>
-        <span className={`h-1.5 w-1.5 rounded-full ${expiry.dot}`} />
-        {expiry.text}
-      </span>
-    );
-  })()}
-</td>
- <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
-  <button
-    onClick={() => handleRepost(listing._id)}
-    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-sm font-medium text-blue-700 hover:bg-blue-100 transition-colors"
-    title="Repost to bump to top and reset 30 days"
-  >
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17" /></svg>
-    Repost
-  </button>
- <button
- onClick={() => handleEditClick(listing)}
- className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-normal text-slate-600 hover:bg-slate-50 transition-colors"
- >
- Edit
- </button>
- <button
- onClick={() => handleDelete(listing._id)}
- className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-100 bg-rose-50/50 text-sm font-normal text-rose-700 hover:bg-rose-100/50 transition-colors"
- >
- Delete
- </button>
- </td>
- </tr>
- ))}
- </tbody>
- </table>
- </div>
- </div>
- )}
+      {loading ? (
+        <div className="text-center py-12 animate-pulse space-y-4">
+          <div className="h-6 w-1/4 bg-slate-100 rounded-lg mx-auto" />
+          <div className="h-20 w-4/5 bg-slate-100 rounded-lg mx-auto" />
+        </div>
+      ) : error ? (
+        <div className="p-4 bg-red-50 border border-red-100 text-sm text-red-700 rounded-2xl">
+          {error}
+        </div>
+      ) : listings.length === 0 ? (
+        <div className="w-full text-center py-12 px-4">
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 mb-3 border border-slate-100">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
+          <h3 className="font-outfit text-base font-medium text-slate-900 mb-1">No postings found</h3>
+          <p className="text-slate-500 max-w-sm mx-auto text-xs">
+            You haven't posted any classified ads or job openings yet. Click 'Post an Ad' at the top to publish one.
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
+          {listings.map((listing) => {
+            const expiry = getExpiryInfo(listing.createdAt);
+            const isExpired = expiry.text === 'Expired';
+            const isExpanded = expandedId === listing._id;
+
+            return (
+              <div key={listing._id} className="py-3 transition-colors">
+                <div className="flex items-center justify-between gap-4">
+                  {/* Clickable Title */}
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isExpanded ? null : listing._id)}
+                    className="text-left text-sm font-normal text-slate-900 hover:text-[#0047ab] transition-colors truncate flex-1"
+                    title="Click to view full details"
+                  >
+                    {listing.title}
+                  </button>
+
+                  {/* Right Actions (Reduced font size) */}
+                  <div className="flex items-center gap-5 text-xs shrink-0">
+                    <span className={listing.status === 'pending' ? 'text-amber-600' : isExpired ? 'text-rose-600' : 'text-slate-700'}>
+                      {listing.status === 'pending' ? 'Pending Review' : expiry.text}
+                    </span>
+
+                    {isExpired ? (
+                      <button
+                        type="button"
+                        onClick={() => handleRepost(listing._id)}
+                        className="inline-flex items-center gap-1 text-slate-700 hover:text-slate-900 transition-colors"
+                        title="Repost to bump to top and reset 30 days"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17" />
+                        </svg>
+                        <span>Repost</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleEditClick(listing)}
+                        className="text-slate-700 hover:text-slate-900 transition-colors"
+                      >
+                        Edit
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(listing._id)}
+                      className="text-rose-600 hover:text-rose-700 transition-colors"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+
+                {/* Expanded Full Details */}
+                {isExpanded && (
+                  <div className="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 space-y-2 bg-slate-50/70 rounded-xl p-3.5">
+                    <div className="flex flex-wrap gap-x-6 gap-y-1.5">
+                      <span><strong className="text-slate-800 font-medium">Category:</strong> {listing.category === 'job' ? 'Job' : 'Ad'}</span>
+                      {listing.companyName && <span><strong className="text-slate-800 font-medium">Company:</strong> {listing.companyName}</span>}
+                      {listing.location && <span><strong className="text-slate-800 font-medium">Location:</strong> {listing.location}</span>}
+                      <span>
+                        <strong className="text-slate-800 font-medium">{listing.category === 'job' ? 'Salary:' : 'Price:'}</strong>{' '}
+                        {listing.category === 'job'
+                          ? `₹${Number(listing.price || 0).toLocaleString('en-IN')}${listing.maxPrice ? ` - ₹${Number(listing.maxPrice).toLocaleString('en-IN')}` : ''} / month`
+                          : `₹${Number(listing.price || 0).toLocaleString('en-IN')}`}
+                      </span>
+                      {listing.employmentType && <span><strong className="text-slate-800 font-medium">Type:</strong> {listing.employmentType}</span>}
+                    </div>
+                    {listing.description && (
+                      <p className="text-slate-700 leading-relaxed whitespace-pre-line">{listing.description}</p>
+                    )}
+                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-slate-500 pt-1">
+                      {listing.contactEmail && <span>Email: {listing.contactEmail}</span>}
+                      {listing.contactPhone && <span>Phone: {listing.contactPhone}</span>}
+                      {listing.contactWhatsapp && <span>WhatsApp: {listing.contactWhatsapp}</span>}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
  {/* Reusable Edit Modal */}
  {isEditOpen && selectedListing && (
