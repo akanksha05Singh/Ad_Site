@@ -43,7 +43,8 @@ router.get('/', async (req, res) => {
     
     if (location && location.trim() !== '') {
       const locRegex = new RegExp(location.trim(), 'i');
-      query.$or = [{ location: locRegex }, { state: locRegex }];
+      query.$and = query.$and || [];
+      query.$and.push({ $or: [{ location: locRegex }, { state: locRegex }] });
     }
 
     if (state && state.trim() !== '') {
@@ -80,11 +81,14 @@ router.get('/', async (req, res) => {
 
     if (q && q.trim() !== '') {
       const searchRegex = new RegExp(q.trim(), 'i');
-      query.$or = [
-        { title: searchRegex },
-        { description: searchRegex },
-        { location: searchRegex }
-      ];
+      query.$and = query.$and || [];
+      query.$and.push({
+        $or: [
+          { title: searchRegex },
+          { description: searchRegex },
+          { location: searchRegex }
+        ]
+      });
     }
 
     // Filter out expired listings (older than 30 days) for public feeds
