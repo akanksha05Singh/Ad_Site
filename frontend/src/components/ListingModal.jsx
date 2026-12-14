@@ -630,7 +630,7 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
                 disabled={loading}
                 className="px-6 py-2.5 rounded-lg bg-black text-white text-[13.5px] font-normal hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
               >
-                {loading ? 'Posting...' : 'Post Job'}
+                {loading ? (initialData ? 'Saving...' : 'Posting...') : (initialData ? 'Save Job' : 'Post Job')}
               </button>
             </div>
 
