@@ -537,7 +537,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
     <select
       value={location}
       onChange={(e) => setLocation(e.target.value)}
-      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-normal text-slate-800 focus:outline-none focus:border-slate-500 transition-all"
+      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 font-sans text-sm font-normal text-slate-800 focus:outline-none focus:border-slate-500 transition-all"
     >
       <option value="">Select Location</option>
       {ALL_LOCATIONS.map((loc) => (
