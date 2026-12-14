@@ -80,6 +80,11 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
 
    const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
    setProfilePhoto(croppedDataUrl);
+   if (onProfileUpdate && user) {
+    const updated = { ...user, profilePhoto: croppedDataUrl, avatar: croppedDataUrl };
+    localStorage.setItem('user', JSON.stringify(updated));
+    onProfileUpdate(updated);
+   }
    setCropImageSrc(null);
   };
   img.src = cropImageSrc;
@@ -452,7 +457,14 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  {profilePhoto && (
  <button
  type="button"
- onClick={() => setProfilePhoto('')}
+ onClick={() => {
+ setProfilePhoto('');
+ if (onProfileUpdate && user) {
+ const updated = { ...user, profilePhoto: '', avatar: '' };
+ localStorage.setItem('user', JSON.stringify(updated));
+ onProfileUpdate(updated);
+ }
+ }}
  className="px-4 py-1.5 bg-white border border-rose-200 rounded-full text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors"
  >
  Delete Photo
