@@ -512,7 +512,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  {/* Phone */}
   <div className="space-y-1.5">
     <label className="text-xs font-medium text-slate-700">Phone</label>
-    <div className="relative flex items-center rounded-xl border border-slate-200 bg-white focus-within:border-slate-500 transition-all">
+    <div className="relative flex items-center rounded-xl border border-slate-200 bg-white focus-within:border-slate-500 transition-all overflow-hidden">
       <span className="pl-3.5 pr-2 text-sm text-slate-600 select-none shrink-0">+ 91</span>
       <input
         type="tel"
@@ -567,7 +567,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
   {/* Whatsapp */}
   <div className="space-y-1.5">
     <label className="text-xs font-medium text-slate-700">Whatsapp</label>
-    <div className="flex items-center rounded-xl border border-slate-200 bg-white focus-within:border-slate-500 transition-all">
+    <div className="flex items-center rounded-xl border border-slate-200 bg-white focus-within:border-slate-500 transition-all overflow-hidden">
       <span className="pl-3.5 pr-2 text-sm text-slate-600 select-none shrink-0">+ 91</span>
       <input
         type="tel"

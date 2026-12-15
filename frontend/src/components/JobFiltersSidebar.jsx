@@ -4,12 +4,23 @@ import { OCCUPATIONS } from '../constants/occupations';
 import { SALARY_MIN_OPTIONS, SALARY_MAX_OPTIONS } from '../constants/salaries';
 
 export default function JobFiltersSidebar({ filters, setFilters, onApply }) {
+  const parseSalary = (val) => Number(String(val || '').replace(/[^0-9]/g, '')) || 0;
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFilters(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
+    setFilters(prev => {
+      const next = {
+        ...prev,
+        [name]: type === 'checkbox' ? checked : value
+      };
+      if (name === 'minSalary' && value && prev.maxSalary && parseSalary(value) > parseSalary(prev.maxSalary)) {
+        next.maxSalary = '';
+      }
+      if (name === 'maxSalary' && value && prev.minSalary && parseSalary(prev.minSalary) > parseSalary(value)) {
+        next.minSalary = '';
+      }
+      return next;
+    });
   };
 
   const handleClearAll = () => {
@@ -90,7 +101,7 @@ export default function JobFiltersSidebar({ filters, setFilters, onApply }) {
         </span>
         <div className="flex items-center gap-2 mb-2">
           <span className="text-[12px] font-normal text-black w-8">Min</span>
-          <div className="relative flex-1 flex items-center h-8 rounded-[6px] border border-slate-300 bg-white focus-within:border-slate-500 transition-colors">
+          <div className="relative flex-1 flex items-center h-8 rounded-[6px] border border-slate-300 bg-white focus-within:border-slate-500 transition-colors overflow-hidden">
             <span className="pl-2 text-[13px] text-slate-600 select-none">₹</span>
             <select
               id="minSalary"
@@ -113,7 +124,7 @@ export default function JobFiltersSidebar({ filters, setFilters, onApply }) {
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[12px] font-normal text-black w-8">Max</span>
-          <div className="relative flex-1 flex items-center h-8 rounded-[6px] border border-slate-300 bg-white focus-within:border-slate-500 transition-colors">
+          <div className="relative flex-1 flex items-center h-8 rounded-[6px] border border-slate-300 bg-white focus-within:border-slate-500 transition-colors overflow-hidden">
             <span className="pl-2 text-[13px] text-slate-600 select-none">₹</span>
             <select
               id="maxSalary"
@@ -123,7 +134,7 @@ export default function JobFiltersSidebar({ filters, setFilters, onApply }) {
               className="w-full h-full px-1.5 pr-6 bg-transparent text-[13px] text-black text-right tabular-nums appearance-none focus:outline-none cursor-pointer"
             >
               <option value="" className="text-right">Select</option>
-              {SALARY_MAX_OPTIONS.map(opt => (
+              {SALARY_MAX_OPTIONS.filter(opt => !filters.minSalary || parseSalary(opt) >= parseSalary(filters.minSalary)).map(opt => (
                 <option key={opt} value={opt} className="text-right">{opt}</option>
               ))}
             </select>
