@@ -232,6 +232,12 @@ export default function ListingCard({ listing, forceExpanded = false, onSelect, 
                   {companyWebsite.replace(/^https?:\/\//, '')}
                 </a>
               )}
+              {listing.owner?.companyAbout && (
+                <div className="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                  <span className="font-medium text-slate-800 block mb-0.5">About Us</span>
+                  <p className="whitespace-pre-line leading-relaxed">{listing.owner.companyAbout}</p>
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center gap-4 mt-2.5 text-[14px]">
                 {/* LinkedIn */}

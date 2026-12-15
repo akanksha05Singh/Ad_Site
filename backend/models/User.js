@@ -89,6 +89,10 @@ const UserSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  companyAbout: {
+    type: String,
+    default: ''
+  },
   verificationToken: {
     type: String
   },

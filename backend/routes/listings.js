@@ -108,7 +108,7 @@ router.get('/', async (req, res) => {
     const total = await Listing.countDocuments(query);
 
     const listings = await Listing.find(query)
-      .populate('owner', 'name email avatar role linkedin')
+      .populate('owner', 'name email avatar role linkedin companyAbout')
       .sort({ createdAt: -1 })
       .skip(startIndex)
       .limit(limitNum);
@@ -285,9 +285,7 @@ router.post('/:id/repost', async (req, res) => {
     }
 
     // Check ownership
-    const isOwner = listing.owner && listing.owner.toString() === user._id.toString();
-    const isSameEmail = listing.contactEmail && user.email && listing.contactEmail.toLowerCase() === user.email.toLowerCase();
-    if (!isOwner && !isSameEmail && user.role !== 'admin') {
+    if (listing.owner && listing.owner.toString() !== user._id.toString() && user.role !== 'admin') {
       return res.status(403).json({ success: false, error: 'Forbidden: You cannot repost this listing' });
     }
 

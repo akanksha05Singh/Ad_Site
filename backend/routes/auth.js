@@ -15,6 +15,7 @@ const sanitizeUser = (user) => {
     whatsapp: user.whatsapp || '',
     website: user.website || '',
     companyName: user.companyName || '',
+    companyAbout: user.companyAbout || '',
     location: user.location || '',
     linkedin: user.linkedin || '',
     isVerified: Boolean(user.isVerified),
@@ -235,7 +236,7 @@ router.put('/profile', async (req, res) => {
       return res.status(404).json({ success: false, error: 'User not found' });
     }
 
-    const { name, phone, whatsapp, website, companyName, profilePhoto, location, linkedin, oldPassword, newPassword } = req.body;
+    const { name, phone, whatsapp, website, companyName, companyAbout, profilePhoto, location, linkedin, oldPassword, newPassword } = req.body;
     if (name) user.name = name;
     if (phone !== undefined) {
       if (phone !== user.phone) {
@@ -246,6 +247,7 @@ router.put('/profile', async (req, res) => {
     if (whatsapp !== undefined) user.whatsapp = whatsapp;
     if (website !== undefined) user.website = website;
     if (companyName !== undefined) user.companyName = companyName;
+    if (companyAbout !== undefined) user.companyAbout = companyAbout;
     if (location !== undefined) user.location = location;
     if (linkedin !== undefined) {
       const trimmedLinkedin = linkedin.trim();

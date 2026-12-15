@@ -6,6 +6,7 @@ import MyListings from './MyListings';
 export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'profile', setWorkspaceTab }) {
  const [fullName, setFullName] = useState(user?.name || 'Arjun Sharma');
   const [companyName, setCompanyName] = useState(user?.companyName || '');
+  const [companyAbout, setCompanyAbout] = useState(user?.companyAbout || '');
  const [emailAddress, setEmailAddress] = useState(user?.email || 'arjun@example.com');
   const [phoneNumber, setPhoneNumber] = useState(() => {
     let p = user?.phone || '';
@@ -137,6 +138,8 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
           whatsapp: whatsappNumber,
           website: websiteUrl,
           companyName: companyName,
+        companyAbout: companyAbout,
+          companyAbout: companyAbout,
           location: location,
           linkedin: linkedinUrl,
           profilePhoto: profilePhoto,
@@ -161,6 +164,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
         whatsapp: whatsappNumber,
         website: websiteUrl,
         companyName: companyName,
+        companyAbout: companyAbout,
         location: location,
         linkedin: linkedinUrl,
         profilePhoto: profilePhoto,
@@ -697,9 +701,21 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  </form>
  ) : workspaceTab === 'company' ? (
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <h3 className="font-outfit text-base font-medium text-slate-900">Company Information</h3>
-              <p className="text-sm font-semibold text-slate-400 mt-0.5">Details for employers posting jobs</p>
+            <div className="flex items-center gap-2.5">
+              <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              <h3 className="font-outfit text-base font-medium text-slate-900">Company Profile</h3>
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
+                <textarea
+                  rows={4}
+                  value={companyAbout}
+                  onChange={(e) => setCompanyAbout(e.target.value)}
+                  placeholder="Write about your company, what you do, and your culture so candidates can learn more..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all resize-y"
+                />
+              </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
@@ -711,7 +727,17 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
                   placeholder="e.g. Acme Corp"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
                 />
+                <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
+                <textarea
+                  rows={4}
+                  value={companyAbout}
+                  onChange={(e) => setCompanyAbout(e.target.value)}
+                  placeholder="Write about your company, what you do, and your culture so candidates can learn more..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all resize-y"
+                />
               </div>
+            </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Company Website</label>
                 <input
@@ -720,6 +746,26 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
                   onChange={(e) => setWebsiteUrl(e.target.value)}
                   placeholder="https://example.com"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
+                />
+                <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
+                <textarea
+                  rows={4}
+                  value={companyAbout}
+                  onChange={(e) => setCompanyAbout(e.target.value)}
+                  placeholder="Write about your company, what you do, and your culture so candidates can learn more..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all resize-y"
+                />
+              </div>
+            </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
+                <textarea
+                  rows={4}
+                  value={companyAbout}
+                  onChange={(e) => setCompanyAbout(e.target.value)}
+                  placeholder="Write about your company, what you do, and your culture so candidates can learn more..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all resize-y"
                 />
               </div>
             </div>
@@ -745,6 +791,16 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
               >
                 Save Changes
               </button>
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
+                <textarea
+                  rows={4}
+                  value={companyAbout}
+                  onChange={(e) => setCompanyAbout(e.target.value)}
+                  placeholder="Write about your company, what you do, and your culture so candidates can learn more..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all resize-y"
+                />
+              </div>
             </div>
           </form>
         ) : workspaceTab === 'career' ? (
@@ -755,6 +811,16 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
             <div>
               <h4 className="font-outfit font-medium text-slate-900 text-sm">Career Profile</h4>
               <p className="text-sm text-slate-450 mt-1 max-w-sm mx-auto">This section is for job seekers and is coming soon.</p>
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
+                <textarea
+                  rows={4}
+                  value={companyAbout}
+                  onChange={(e) => setCompanyAbout(e.target.value)}
+                  placeholder="Write about your company, what you do, and your culture so candidates can learn more..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all resize-y"
+                />
+              </div>
             </div>
           </div>
         ) : (
