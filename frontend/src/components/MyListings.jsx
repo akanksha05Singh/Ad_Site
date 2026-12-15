@@ -163,9 +163,9 @@ export default function MyListings({ user }) {
                     {listing.title}
                   </button>
 
-                  {/* Right Actions (Reduced font size) */}
-                  <div className="flex items-center gap-5 text-xs shrink-0">
-                    <span className={listing.status === 'pending' ? 'text-amber-600' : isExpired ? 'text-rose-600' : 'text-slate-700'}>
+                  {/* Right Actions (Reduced font size, fixed-width left-aligned columns, clear hover states) */}
+                  <div className="flex items-center gap-4 text-xs shrink-0">
+                    <span className={`w-20 text-left ${listing.status === 'pending' ? 'text-amber-600' : isExpired ? 'text-rose-500' : 'text-slate-600'}`}>
                       {listing.status === 'pending' ? 'Pending Review' : expiry.text}
                     </span>
 
@@ -173,10 +173,10 @@ export default function MyListings({ user }) {
                       <button
                         type="button"
                         onClick={() => handleRepost(listing._id)}
-                        className="inline-flex items-center gap-1 text-slate-700 hover:text-slate-900 transition-colors"
+                        className="w-16 text-left inline-flex items-center gap-1 text-slate-500 hover:text-black hover:font-medium transition-colors cursor-pointer"
                         title="Repost to bump to top and reset 30 days"
                       >
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
                         <span>Repost</span>
@@ -185,7 +185,7 @@ export default function MyListings({ user }) {
                       <button
                         type="button"
                         onClick={() => handleEditClick(listing)}
-                        className="text-slate-700 hover:text-slate-900 transition-colors"
+                        className="w-16 text-left text-slate-500 hover:text-black hover:font-medium transition-colors cursor-pointer"
                       >
                         Edit
                       </button>
@@ -194,7 +194,7 @@ export default function MyListings({ user }) {
                     <button
                       type="button"
                       onClick={() => handleDelete(listing._id)}
-                      className="text-rose-600 hover:text-rose-700 transition-colors"
+                      className="w-12 text-left text-rose-400 hover:text-rose-700 hover:font-medium transition-colors cursor-pointer"
                     >
                       Delete
                     </button>
