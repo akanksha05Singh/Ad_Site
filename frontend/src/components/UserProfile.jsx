@@ -706,16 +706,6 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
               <h3 className="font-outfit text-base font-medium text-slate-900">Company Profile</h3>
-              <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
-                <textarea
-                  rows={4}
-                  value={companyAbout}
-                  onChange={(e) => setCompanyAbout(e.target.value)}
-                  placeholder="Write about your company, what you do, and your culture so candidates can learn more..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all resize-y"
-                />
-              </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
@@ -727,17 +717,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
                   placeholder="e.g. Acme Corp"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
                 />
-                <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
-                <textarea
-                  rows={4}
-                  value={companyAbout}
-                  onChange={(e) => setCompanyAbout(e.target.value)}
-                  placeholder="Write about your company, what you do, and your culture so candidates can learn more..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all resize-y"
-                />
               </div>
-            </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Company Website</label>
                 <input
@@ -747,17 +727,7 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
                   placeholder="https://example.com"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all"
                 />
-                <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
-                <textarea
-                  rows={4}
-                  value={companyAbout}
-                  onChange={(e) => setCompanyAbout(e.target.value)}
-                  placeholder="Write about your company, what you do, and your culture so candidates can learn more..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all resize-y"
-                />
               </div>
-            </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
                 <textarea
@@ -791,16 +761,6 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
               >
                 Save Changes
               </button>
-              <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
-                <textarea
-                  rows={4}
-                  value={companyAbout}
-                  onChange={(e) => setCompanyAbout(e.target.value)}
-                  placeholder="Write about your company, what you do, and your culture so candidates can learn more..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all resize-y"
-                />
-              </div>
             </div>
           </form>
         ) : workspaceTab === 'career' ? (
