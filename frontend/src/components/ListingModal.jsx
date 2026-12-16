@@ -380,7 +380,7 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
                         onChange={handleChange}
                         className="w-full h-full px-1.5 pr-6 bg-transparent text-slate-700 text-[13px] text-right tabular-nums focus:outline-none appearance-none cursor-pointer"
                       >
-                        {SALARY_MAX_OPTIONS.map(opt => (
+                        {SALARY_MAX_OPTIONS.filter(opt => (Number(String(opt).replace(/[^0-9]/g, '')) || 0) >= (Number(String(formData.price || '').replace(/[^0-9]/g, '')) || 0)).map(opt => (
                           <option key={opt} value={opt} className="text-right">{opt}</option>
                         ))}
                       </select>
