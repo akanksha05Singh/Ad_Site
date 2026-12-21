@@ -523,9 +523,22 @@ export default function App() {
  );
  }
 
- // Render Full Dark Admin Console when active
+ // Render Admin Console when active
  if (activeTab === 'admin' && user) {
- return <AdminConsole user={user} onExit={() => { setActiveTab('dashboard'); setWorkspaceTab('overview'); }} />;
+ return (
+   <AdminConsole
+     user={user}
+     onExit={() => { setActiveTab('dashboard'); setWorkspaceTab('profile'); }}
+     onProfileUpdate={(updated) => setUser(updated)}
+     onPostAd={() => setIsPostModalOpen(true)}
+     onSignOut={() => {
+       localStorage.removeItem('token');
+       localStorage.removeItem('user');
+       setUser(null);
+       setActiveTab('browse');
+     }}
+   />
+ );
  }
 
  return (
