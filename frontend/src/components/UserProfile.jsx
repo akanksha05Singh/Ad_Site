@@ -7,6 +7,17 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  const [fullName, setFullName] = useState(user?.name || 'Arjun Sharma');
   const [companyName, setCompanyName] = useState(user?.companyName || '');
   const [companyAbout, setCompanyAbout] = useState(user?.companyAbout || '');
+  const [careerSummary, setCareerSummary] = useState(user?.careerSummary || '');
+  const [education, setEducation] = useState(() =>
+    Array.isArray(user?.education) && user.education.length > 0
+      ? user.education
+      : [{ qualification: '', institution: '', year: '' }]
+  );
+  const [experience, setExperience] = useState(() =>
+    Array.isArray(user?.experience) && user.experience.length > 0
+      ? user.experience
+      : [{ designation: '', from: '', to: '', description: '', company: '' }]
+  );
  const [emailAddress, setEmailAddress] = useState(user?.email || 'arjun@example.com');
   const [phoneNumber, setPhoneNumber] = useState(() => {
     let p = user?.phone || '';
@@ -139,6 +150,9 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
           website: websiteUrl,
           companyName: companyName,
         companyAbout: companyAbout,
+        careerSummary: careerSummary,
+        education: education,
+        experience: experience,
           companyAbout: companyAbout,
           location: location,
           linkedin: linkedinUrl,
@@ -165,6 +179,9 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
         website: websiteUrl,
         companyName: companyName,
         companyAbout: companyAbout,
+        careerSummary: careerSummary,
+        education: education,
+        experience: experience,
         location: location,
         linkedin: linkedinUrl,
         profilePhoto: profilePhoto,
@@ -701,22 +718,6 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
  </form>
  ) : workspaceTab === 'company' ? (
           <form onSubmit={handleSubmit} className="space-y-6">
-            {errorMessage && (
-              <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium rounded-xl flex items-center gap-2">
-                <svg className="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{errorMessage}</span>
-              </div>
-            )}
-            {alertMessage && (
-              <div className="p-3.5 bg-emerald-50 border border-emerald-250 text-emerald-700 text-sm font-medium rounded-xl flex items-center gap-2">
-                <svg className="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{alertMessage}</span>
-              </div>
-            )}
             <div className="flex items-center gap-2.5">
               <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
@@ -780,25 +781,228 @@ export default function UserProfile({ user, onProfileUpdate, workspaceTab = 'pro
             </div>
           </form>
         ) : workspaceTab === 'career' ? (
-          <div className="p-8 text-center space-y-3">
-            <svg className="w-10 h-10 text-slate-350 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <div>
-              <h4 className="font-outfit font-medium text-slate-900 text-sm">Career Profile</h4>
-              <p className="text-sm text-slate-450 mt-1 max-w-sm mx-auto">This section is for job seekers and is coming soon.</p>
-              <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">About Us</label>
-                <textarea
-                  rows={4}
-                  value={companyAbout}
-                  onChange={(e) => setCompanyAbout(e.target.value)}
-                  placeholder="Write about your company, what you do, and your culture so candidates can learn more..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-[#0047ab] focus:bg-white transition-all resize-y"
-                />
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {errorMessage && (
+              <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium rounded-xl flex items-center gap-2">
+                <svg className="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>{errorMessage}</span>
               </div>
+            )}
+            {alertMessage && (
+              <div className="p-3.5 bg-emerald-50 border border-emerald-250 text-emerald-700 text-sm font-medium rounded-xl flex items-center gap-2">
+                <svg className="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>{alertMessage}</span>
+              </div>
+            )}
+
+            <div className="flex items-center gap-2.5">
+              <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <h3 className="font-outfit text-base font-medium text-slate-900">Career Profile</h3>
             </div>
-          </div>
+
+            {/* Personal & Professional Summary */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-slate-700">Personal & Professional Summary</label>
+              <textarea
+                rows={4}
+                value={careerSummary}
+                onChange={(e) => setCareerSummary(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-normal text-slate-800 focus:outline-none focus:border-slate-500 transition-all resize-y"
+              />
+            </div>
+
+            {/* Educational Qualification */}
+            <div className="space-y-3">
+              <label className="block text-xs font-medium text-slate-700">Educational Qualification</label>
+              {education.map((edu, idx) => (
+                <div key={idx} className="space-y-2 pb-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div className="sm:col-span-7 space-y-2">
+                      <input
+                        type="text"
+                        value={edu.qualification}
+                        onChange={(e) => {
+                          const next = [...education];
+                          next[idx] = { ...next[idx], qualification: e.target.value };
+                          setEducation(next);
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-800 focus:outline-none focus:border-slate-500"
+                      />
+                      <input
+                        type="text"
+                        placeholder="School/College/University"
+                        value={edu.institution}
+                        onChange={(e) => {
+                          const next = [...education];
+                          next[idx] = { ...next[idx], institution: e.target.value };
+                          setEducation(next);
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500"
+                      />
+                    </div>
+                    <div className="sm:col-span-3 space-y-1">
+                      <label className="block text-xs font-medium text-slate-700">Year of Passing</label>
+                      <input
+                        type="text"
+                        value={edu.year}
+                        onChange={(e) => {
+                          const next = [...education];
+                          next[idx] = { ...next[idx], year: e.target.value };
+                          setEducation(next);
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-slate-500"
+                      />
+                    </div>
+                    <div className="sm:col-span-2 flex items-center gap-2 pb-2">
+                      {education.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setEducation(education.filter((_, i) => i !== idx))}
+                          title="Delete row"
+                          className="text-rose-500 hover:text-rose-700 transition-colors"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      )}
+                      {idx === education.length - 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setEducation([...education, { qualification: '', institution: '', year: '' }])}
+                          title="Add Educational Qualification"
+                          className="text-slate-600 hover:text-black transition-colors"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Professional Qualification */}
+            <div className="space-y-4 pt-2">
+              <label className="block text-xs font-medium text-slate-700">Professional Qualification</label>
+              {experience.map((exp, idx) => (
+                <div key={idx} className="space-y-2.5 pb-3 border-b border-slate-100 last:border-b-0">
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div className="sm:col-span-6">
+                      <input
+                        type="text"
+                        placeholder="Designation"
+                        value={exp.designation}
+                        onChange={(e) => {
+                          const next = [...experience];
+                          next[idx] = { ...next[idx], designation: e.target.value };
+                          setExperience(next);
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500"
+                      />
+                    </div>
+                    <div className="sm:col-span-3 space-y-1">
+                      {idx === 0 && <label className="block text-xs font-medium text-slate-700">From</label>}
+                      <input
+                        type="text"
+                        placeholder="DD/MM/YYYY"
+                        value={exp.from}
+                        onChange={(e) => {
+                          const next = [...experience];
+                          next[idx] = { ...next[idx], from: e.target.value };
+                          setExperience(next);
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500"
+                      />
+                    </div>
+                    <div className="sm:col-span-3 space-y-1">
+                      {idx === 0 && <label className="block text-xs font-medium text-slate-700">To</label>}
+                      <input
+                        type="text"
+                        placeholder="DD/MM/YYYY"
+                        value={exp.to}
+                        onChange={(e) => {
+                          const next = [...experience];
+                          next[idx] = { ...next[idx], to: e.target.value };
+                          setExperience(next);
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500"
+                      />
+                    </div>
+                  </div>
+
+                  <textarea
+                    rows={3}
+                    placeholder="Brief about the roles and responsibilities handled"
+                    value={exp.description}
+                    onChange={(e) => {
+                      const next = [...experience];
+                      next[idx] = { ...next[idx], description: e.target.value };
+                      setExperience(next);
+                    }}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500 resize-y"
+                  />
+
+                  <div className="flex items-center justify-between gap-3">
+                    <input
+                      type="text"
+                      placeholder="Company"
+                      value={exp.company}
+                      onChange={(e) => {
+                        const next = [...experience];
+                        next[idx] = { ...next[idx], company: e.target.value };
+                        setExperience(next);
+                      }}
+                      className="max-w-xs w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500"
+                    />
+                    <div className="flex items-center gap-2">
+                      {experience.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setExperience(experience.filter((_, i) => i !== idx))}
+                          title="Delete row"
+                          className="text-rose-500 hover:text-rose-700 transition-colors"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      )}
+                      {idx === experience.length - 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setExperience([...experience, { designation: '', from: '', to: '', description: '', company: '' }])}
+                          title="To add full set of row"
+                          className="text-slate-600 hover:text-black transition-colors"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-slate-100">
+              <button
+                type="submit"
+                className="px-6 py-2.5 rounded-full border border-slate-900 bg-white text-slate-900 text-sm font-normal hover:bg-slate-900 hover:text-white transition-colors cursor-pointer"
+              >
+                Save Changes
+              </button>
+            </div>
+          </form>
         ) : (
  <div className="flex items-center justify-center h-64 text-slate-400 font-medium">
  This section is coming soon.

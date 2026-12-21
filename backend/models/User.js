@@ -93,6 +93,22 @@ const UserSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  careerSummary: {
+    type: String,
+    default: ''
+  },
+  education: [{
+    qualification: { type: String, default: '' },
+    institution: { type: String, default: '' },
+    year: { type: String, default: '' }
+  }],
+  experience: [{
+    designation: { type: String, default: '' },
+    from: { type: String, default: '' },
+    to: { type: String, default: '' },
+    description: { type: String, default: '' },
+    company: { type: String, default: '' }
+  }],
   verificationToken: {
     type: String
   },
