@@ -531,7 +531,7 @@ export default function AdminConsole({ user, onExit, onProfileUpdate, onPostAd, 
 
             {adminTab === 'listings' && (
               <div className="bg-white rounded-2xl border border-slate-200 p-6">
-                <AdminListings />
+                <AdminListings token={getAuthToken()} />
               </div>
             )}
 

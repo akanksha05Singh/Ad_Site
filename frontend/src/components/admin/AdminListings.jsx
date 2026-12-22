@@ -9,18 +9,16 @@ export default function AdminListings({ token }) {
   const [searchId, setSearchId] = useState('');
 
   const fetchListings = () => {
-    fetch(`${API_BASE_URL}/api/listings/my-listings`, { headers: { Authorization: `Bearer ${token}` } })
+    const authToken = token || localStorage.getItem('token');
+    fetch(`${API_BASE_URL}/api/listings?limit=200&status=all`, {
+      headers: authToken ? { Authorization: `Bearer ${authToken}` } : {}
+    })
       .then(res => res.json())
       .then(data => {
-        // We actually want all listings. The admin endpoint for all listings should be added, 
-        // but for now we'll fetch them from the public endpoint.
-        return fetch(`${API_BASE_URL}/api/listings`);
-      })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) setListings(data.data);
+        if (data.success) setListings(data.data || []);
         setLoading(false);
-      });
+      })
+      .catch(() => setLoading(false));
   };
 
   useEffect(() => {
