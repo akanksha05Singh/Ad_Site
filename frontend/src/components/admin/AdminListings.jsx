@@ -6,6 +6,7 @@ export default function AdminListings({ token }) {
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({});
+  const [searchId, setSearchId] = useState('');
 
   const fetchListings = () => {
     fetch(`${API_BASE_URL}/api/listings/my-listings`, { headers: { Authorization: `Bearer ${token}` } })
@@ -56,23 +57,42 @@ export default function AdminListings({ token }) {
     } catch (e) { console.error(e); }
   };
 
+  const filteredListings = listings.filter(l => {
+    const q = searchId.trim().toLowerCase();
+    if (!q) return true;
+    return (l.adId && l.adId.toLowerCase().includes(q)) || (l.title && l.title.toLowerCase().includes(q));
+  });
+
   if (loading) return <div style={{ padding: '2rem' }}>Loading ads...</div>;
 
   return (
     <div style={{ padding: '2rem' }}>
-      <h2 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem', color: '#111827' }}>Manage Ads</h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', gap: '1rem', flexWrap: 'wrap' }}>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#111827', margin: 0 }}>Manage Ads</h2>
+        <input
+          type="text"
+          value={searchId}
+          onChange={e => setSearchId(e.target.value)}
+          placeholder="Search by Ad ID (e.g. 35322578) or title..."
+          style={{ padding: '0.5rem 0.75rem', borderRadius: '0.5rem', border: '1px solid #d1d5db', fontSize: '0.875rem', minWidth: '260px' }}
+        />
+      </div>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: '#fff', borderRadius: '0.5rem', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
         <thead style={{ backgroundColor: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
           <tr>
+            <th style={{ padding: '1rem', textAlign: 'left' }}>Ad ID</th>
             <th style={{ padding: '1rem', textAlign: 'left' }}>Ad Title</th>
             <th style={{ padding: '1rem', textAlign: 'left' }}>Price/Salary</th>
             <th style={{ padding: '1rem', textAlign: 'left' }}>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {listings.map(l => (
+          {filteredListings.map(l => (
             <tr key={l._id} style={{ borderBottom: '1px solid #e5e7eb' }}>
+              <td style={{ padding: '1rem', fontFamily: 'monospace', fontSize: '0.875rem', color: '#4b5563' }}>
+                {l.adId || '—'}
+              </td>
               <td style={{ padding: '1rem' }}>
                 {editingId === l._id ? (
                   <input type="text" value={editForm.title} onChange={e => setEditForm({...editForm, title: e.target.value})} style={{ width: '100%', padding: '0.25rem' }} />

@@ -17,12 +17,12 @@ const getAuthUser = async (req) => {
 // @desc    Get all listings with search, filters, and pagination
 router.get('/', async (req, res) => {
   try {
-    const { 
+    const {
       category, q, owner, location, minPrice, contactEmail,
       state, occupationCategory, employmentType, workFromHome, gender, isScraped,
       status, page = 1, limit = 100
     } = req.query;
-    
+
     let query = {};
 
     if (status && status !== 'all') {
@@ -40,7 +40,7 @@ router.get('/', async (req, res) => {
     if (contactEmail) {
       query.contactEmail = contactEmail;
     }
-    
+
     if (location && location.trim() !== '') {
       const locRegex = new RegExp(location.trim(), 'i');
       query.$and = query.$and || [];
@@ -84,6 +84,7 @@ router.get('/', async (req, res) => {
       query.$and = query.$and || [];
       query.$and.push({
         $or: [
+          { adId: searchRegex },
           { title: searchRegex },
           { description: searchRegex },
           { location: searchRegex }
@@ -112,7 +113,7 @@ router.get('/', async (req, res) => {
       .sort({ createdAt: -1 })
       .skip(startIndex)
       .limit(limitNum);
-    
+
     return res.status(200).json({
       success: true,
       count: listings.length,
@@ -131,7 +132,7 @@ router.get('/', async (req, res) => {
 // @desc    Create a new listing
 router.post('/', async (req, res) => {
   try {
-    const { 
+    const {
       title, description, price, maxPrice, category, location, contactEmail,
       state, occupationCategory, employmentType, workFromHome,
       contactPhone, contactWhatsapp, gender, isFeatured, companyName, companyWebsite,
@@ -220,7 +221,7 @@ router.put('/:id', async (req, res) => {
       'companyName', 'companyWebsite', 'occupationCategory', 'employmentType',
       'workFromHome', 'gender', 'isFeatured'
     ];
-    
+
     allowedFields.forEach(field => {
       if (req.body[field] !== undefined) {
         listing[field] = req.body[field];

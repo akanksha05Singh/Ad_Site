@@ -1,6 +1,13 @@
 const mongoose = require('mongoose');
 
 const ListingSchema = new mongoose.Schema({
+  adId: {
+    type: String,
+    unique: true,
+    sparse: true,
+    index: true,
+    default: () => Math.floor(10000000 + Math.random() * 90000000).toString()
+  },
   title: {
     type: String,
     required: [true, 'Job title is required'],
