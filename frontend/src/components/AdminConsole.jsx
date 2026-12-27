@@ -29,6 +29,9 @@ export default function AdminConsole({ user, onExit, onProfileUpdate, onPostAd, 
   // Review Queue state
   const [queueItems, setQueueItems] = useState([]);
   const [reviewFilter, setReviewFilter] = useState('pending');
+  const [expandedReviewId, setExpandedReviewId] = useState(null);
+  const [editingReviewId, setEditingReviewId] = useState(null);
+  const [editReviewForm, setEditReviewForm] = useState({});
 
   // Scraper state
   const [targetUrl, setTargetUrl] = useState('');
@@ -54,9 +57,11 @@ export default function AdminConsole({ user, onExit, onProfileUpdate, onPostAd, 
       const data = await res.json();
       if (data.success && data.data) {
         setQueueItems(data.data.map(listing => ({
+          ...listing,
           id: listing._id,
+          adId: listing.adId || '—',
           title: listing.title,
-          category: listing.category === 'job' ? 'JOBS' : 'ITEMS',
+          category: listing.category === 'job' ? 'Job' : 'Ad',
           seller: listing.contactEmail || 'N/A',
           posted: new Date(listing.createdAt || Date.now()).toLocaleDateString(),
           status: listing.status || 'pending'
@@ -605,53 +610,181 @@ export default function AdminConsole({ user, onExit, onProfileUpdate, onPostAd, 
             )}
 
             {adminTab === 'review' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-outfit text-base font-medium text-slate-900">Review Queue</h3>
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <h3 className="font-outfit text-base font-medium text-slate-900">Review</h3>
+                  </div>
                   <div className="flex gap-2">
-                    {['pending', 'active', 'all'].map(f => (
+                    {[
+                      { id: 'pending', label: 'Review' },
+                      { id: 'active', label: 'Approved' },
+                      { id: 'all', label: 'All' }
+                    ].map(f => (
                       <button
-                        key={f}
+                        key={f.id}
                         type="button"
-                        onClick={() => setReviewFilter(f)}
-                        className={`px-3 py-1 rounded-full text-xs capitalize ${
-                          reviewFilter === f ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'
+                        onClick={() => setReviewFilter(f.id)}
+                        className={`px-4 py-1 rounded-full text-xs border transition-colors cursor-pointer ${
+                          reviewFilter === f.id
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                         }`}
                       >
-                        {f}
+                        {f.label}
                       </button>
                     ))}
                   </div>
                 </div>
-                <div className="divide-y divide-slate-100">
-                  {queueItems
-                    .filter(i => reviewFilter === 'all' || i.status === reviewFilter)
-                    .map(item => (
-                      <div key={item.id} className="py-3 flex items-center justify-between gap-4">
-                        <div>
-                          <p className="text-sm font-medium text-slate-900">{item.title}</p>
-                          <p className="text-xs text-slate-500">{item.seller} • {item.posted}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {item.status !== 'active' && (
-                            <button
-                              type="button"
-                              onClick={() => handleApprove(item.id)}
-                              className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs hover:bg-emerald-700"
-                            >
-                              Approve
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleReject(item.id)}
-                            className="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs hover:bg-rose-100"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+
+                <div className="overflow-x-auto border-t border-slate-200">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        <th className="py-3 pr-4">AD ID</th>
+                        <th className="py-3 pr-4">TITLE</th>
+                        <th className="py-3">STATUS</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 text-sm">
+                      {queueItems
+                        .filter(i => reviewFilter === 'all' || (reviewFilter === 'pending' ? (i.status === 'pending' || i.isReported) : i.status === reviewFilter))
+                        .map(item => {
+                          const isExpanded = expandedReviewId === item.id;
+                          const isEditing = editingReviewId === item.id;
+                          const isApproved = item.status === 'active' && !item.isReported;
+
+                          return (
+                            <React.Fragment key={item.id}>
+                              <tr
+                                onClick={() => setExpandedReviewId(isExpanded ? null : item.id)}
+                                className="hover:bg-slate-50/70 cursor-pointer transition-colors"
+                              >
+                                <td className="py-3 pr-4 font-mono text-xs text-slate-700">{item.adId}</td>
+                                <td className="py-3 pr-4 text-slate-900">{item.title}</td>
+                                <td className={`py-3 text-xs font-medium ${isApproved ? 'text-emerald-600' : 'text-rose-600'}`}>
+                                  {isApproved ? 'Approved' : 'Review'}
+                                </td>
+                              </tr>
+
+                              {isExpanded && (
+                                <tr className="bg-slate-50/80">
+                                  <td colSpan={3} className="p-4">
+                                    {isEditing ? (
+                                      <div className="space-y-3">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                          <input
+                                            type="text"
+                                            value={editReviewForm.title || ''}
+                                            onChange={e => setEditReviewForm({ ...editReviewForm, title: e.target.value })}
+                                            placeholder="Title"
+                                            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                                          />
+                                          <input
+                                            type="number"
+                                            value={editReviewForm.price || ''}
+                                            onChange={e => setEditReviewForm({ ...editReviewForm, price: e.target.value })}
+                                            placeholder="Price / Salary"
+                                            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                                          />
+                                        </div>
+                                        <textarea
+                                          rows={3}
+                                          value={editReviewForm.description || ''}
+                                          onChange={e => setEditReviewForm({ ...editReviewForm, description: e.target.value })}
+                                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                                        />
+                                        <div className="flex gap-2">
+                                          <button
+                                            type="button"
+                                            onClick={async () => {
+                                              await fetch(`${API_BASE_URL}/api/admin/listings/${item.id}`, {
+                                                method: 'PUT',
+                                                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAuthToken()}` },
+                                                body: JSON.stringify(editReviewForm)
+                                              });
+                                              setEditingReviewId(null);
+                                              fetchQueueItems();
+                                            }}
+                                            className="px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs hover:bg-slate-800"
+                                          >
+                                            Save
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => setEditingReviewId(null)}
+                                            className="px-4 py-1.5 rounded-full border border-slate-300 text-xs text-slate-700 hover:bg-white"
+                                          >
+                                            Cancel
+                                          </button>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <div className="space-y-3 text-xs text-slate-600">
+                                        <div className="flex flex-wrap gap-x-6 gap-y-1">
+                                          <span><strong className="text-slate-800">Category:</strong> {item.category}</span>
+                                          {item.companyName && <span><strong className="text-slate-800">Company:</strong> {item.companyName}</span>}
+                                          {item.location && <span><strong className="text-slate-800">Location:</strong> {item.location}</span>}
+                                          <span><strong className="text-slate-800">Price/Salary:</strong> {item.price ? `₹${Number(item.price).toLocaleString('en-IN')}` : 'N/A'}</span>
+                                          <span><strong className="text-slate-800">Email:</strong> {item.seller}</span>
+                                          <span><strong className="text-slate-800">Posted:</strong> {item.posted}</span>
+                                        </div>
+                                        {item.description && (
+                                          <p className="text-slate-700 leading-relaxed whitespace-pre-line">{item.description}</p>
+                                        )}
+                                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                                          {!isApproved && (
+                                            <button
+                                              type="button"
+                                              onClick={(e) => { e.stopPropagation(); handleApprove(item.id); }}
+                                              className="px-4 py-1.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
+                                            >
+                                              Approve
+                                            </button>
+                                          )}
+                                          <button
+                                            type="button"
+                                            onClick={(e) => { e.stopPropagation(); setEditingReviewId(item.id); setEditReviewForm(item); }}
+                                            className="px-4 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+                                          >
+                                            Edit
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={async (e) => {
+                                              e.stopPropagation();
+                                              await fetch(`${API_BASE_URL}/api/admin/listings/${item.id}`, {
+                                                method: 'PUT',
+                                                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAuthToken()}` },
+                                                body: JSON.stringify({ status: 'rejected' })
+                                              });
+                                              fetchQueueItems();
+                                            }}
+                                            className="px-4 py-1.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                                          >
+                                            Block
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={(e) => { e.stopPropagation(); handleReject(item.id); }}
+                                            className="px-4 py-1.5 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                                          >
+                                            Delete
+                                          </button>
+                                        </div>
+                                      </div>
+                                    )}
+                                  </td>
+                                </tr>
+                              )}
+                            </React.Fragment>
+                          );
+                        })}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}
