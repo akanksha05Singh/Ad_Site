@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../../config';
 
 export default function AdminSettings({ token }) {
-  const [settings, setSettings] = useState({ standardAdFee: 0, featureAdFee: 0 });
+  const [settings, setSettings] = useState({ standardAdFee: '', featureAdFee: '' });
   const [loading, setLoading] = useState(true);
   const [savingField, setSavingField] = useState('');
   const [message, setMessage] = useState('');
@@ -15,9 +15,11 @@ export default function AdminSettings({ token }) {
       .then(res => res.json())
       .then(data => {
         if (data.success && data.data) {
+          const std = Number(data.data.standardAdFee) || 0;
+          const feat = Number(data.data.featureAdFee) || 0;
           setSettings({
-            standardAdFee: Number(data.data.standardAdFee) || 0,
-            featureAdFee: Number(data.data.featureAdFee) || 0
+            standardAdFee: std > 0 ? String(std) : '',
+            featureAdFee: feat > 0 ? String(feat) : ''
           });
         }
         setLoading(false);
@@ -36,7 +38,10 @@ export default function AdminSettings({ token }) {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${authToken}`
         },
-        body: JSON.stringify(settings)
+        body: JSON.stringify({
+          standardAdFee: parseFloat(settings.standardAdFee) || 0,
+          featureAdFee: parseFloat(settings.featureAdFee) || 0
+        })
       });
       const data = await res.json();
       if (data.success) {
@@ -74,13 +79,15 @@ export default function AdminSettings({ token }) {
           <div className="flex-1 flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 focus-within:border-slate-500">
             <span className="text-sm text-slate-400 mr-2 select-none">₹</span>
             <input
-              type="number"
-              min="0"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
               value={settings.standardAdFee}
-              onChange={(e) => setSettings({ ...settings, standardAdFee: parseFloat(e.target.value) || 0 })}
+              onChange={(e) => {
+                const val = e.target.value.replace(/[^0-9.]/g, '');
+                setSettings({ ...settings, standardAdFee: val });
+              }}
               placeholder="0.00"
-              className="w-full text-sm text-slate-800 bg-transparent focus:outline-none"
+              className="w-full text-sm text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none"
             />
           </div>
           <button
@@ -99,13 +106,15 @@ export default function AdminSettings({ token }) {
           <div className="flex-1 flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 focus-within:border-slate-500">
             <span className="text-sm text-slate-400 mr-2 select-none">₹</span>
             <input
-              type="number"
-              min="0"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
               value={settings.featureAdFee}
-              onChange={(e) => setSettings({ ...settings, featureAdFee: parseFloat(e.target.value) || 0 })}
+              onChange={(e) => {
+                const val = e.target.value.replace(/[^0-9.]/g, '');
+                setSettings({ ...settings, featureAdFee: val });
+              }}
               placeholder="0.00"
-              className="w-full text-sm text-slate-800 bg-transparent focus:outline-none"
+              className="w-full text-sm text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none"
             />
           </div>
           <button
