@@ -35,6 +35,24 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [fees, setFees] = useState({ standardAdFee: 0, featureAdFee: 0 });
+  const [showPaymentStep, setShowPaymentStep] = useState(false);
+
+  React.useEffect(() => {
+    if (!isOpen || initialData) return;
+    setShowPaymentStep(false);
+    fetch(`${API_BASE_URL}/api/listings/fees`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data) {
+          setFees({
+            standardAdFee: Number(data.data.standardAdFee) || 0,
+            featureAdFee: Number(data.data.featureAdFee) || 0
+          });
+        }
+      })
+      .catch(() => {});
+  }, [isOpen, initialData]);
 
   useEffect(() => {
     if (isOpen) {
@@ -120,6 +138,12 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
 
     if (!formData.description.trim()) {
       setError('Job description is required');
+      return;
+    }
+
+    const applicableFee = formData.isFeatured ? fees.featureAdFee : fees.standardAdFee;
+    if (!initialData && applicableFee > 0 && !showPaymentStep) {
+      setShowPaymentStep(true);
       return;
     }
 
@@ -228,6 +252,52 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
               </div>
             )}
 
+            {showPaymentStep ? (
+              <div className="py-4 space-y-6">
+                <div className="text-center space-y-1">
+                  <h3 className="font-outfit text-lg font-semibold text-slate-900">Complete Payment</h3>
+                  <p className="text-xs text-slate-500">
+                    {formData.isFeatured ? 'Featured Ad Posting Fee' : 'Standard Ad Posting Fee'}
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl border border-slate-200 bg-slate-50 space-y-3">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-slate-600">Listing Title</span>
+                    <span className="font-medium text-slate-900">{formData.title}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-slate-600">Plan</span>
+                    <span className="font-medium text-slate-900">{formData.isFeatured ? 'Featured' : 'Standard'}</span>
+                  </div>
+                  <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+                    <span className="text-sm font-medium text-slate-800">Total Amount</span>
+                    <span className="text-xl font-bold text-slate-900">
+                      ₹{(formData.isFeatured ? fees.featureAdFee : fees.standardAdFee).toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowPaymentStep(false)}
+                    disabled={loading}
+                    className="px-5 py-2.5 rounded-full border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="px-6 py-2.5 rounded-full bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
+                  >
+                    {loading ? 'Processing...' : `Pay ₹${(formData.isFeatured ? fees.featureAdFee : fees.standardAdFee).toFixed(2)} & Post`}
+                  </button>
+                </div>
+              </div>
+            ) : (
+            <>
             {/* Row 1: Category* (Left) & Job title* (Right) */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-end">
               <div className="sm:col-span-5">
@@ -633,6 +703,8 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
                 {loading ? (initialData ? 'Saving...' : 'Posting...') : (initialData ? 'Save Job' : 'Post Job')}
               </button>
             </div>
+            </>
+            )}
 
           </form>
         </div>

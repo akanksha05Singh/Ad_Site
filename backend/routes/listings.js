@@ -2,6 +2,27 @@ const express = require('express');
 const router = express.Router();
 const Listing = require('../models/Listing');
 const User = require('../models/User');
+const Settings = require('../models/Settings');
+
+// @route   GET /api/listings/fees
+// @desc    Get current ad posting fees (public)
+router.get('/fees', async (req, res) => {
+  try {
+    let settings = await Settings.findOne();
+    if (!settings) {
+      settings = { standardAdFee: 0, featureAdFee: 0 };
+    }
+    return res.status(200).json({
+      success: true,
+      data: {
+        standardAdFee: Number(settings.standardAdFee) || 0,
+        featureAdFee: Number(settings.featureAdFee) || 0
+      }
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: 'Failed to fetch fees' });
+  }
+});
 
 // Helper to get auth user from token (simplified)
 const getAuthUser = async (req) => {
