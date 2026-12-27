@@ -4,143 +4,197 @@ import { API_BASE_URL } from '../../config';
 export default function AdminUsers({ token }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [messageForm, setMessageForm] = useState(null); // { userId, sendToAll: boolean }
-  const [subject, setSubject] = useState('');
-  const [message, setMessage] = useState('');
+  const [searchEmail, setSearchEmail] = useState('');
+  const [expandedId, setExpandedId] = useState(null);
+  const [userAds, setUserAds] = useState({});
+  const [suspendDays, setSuspendDays] = useState(15);
+
+  const getToken = () => token || localStorage.getItem('token');
 
   const fetchUsers = () => {
-    fetch(`${API_BASE_URL}/api/admin/users`, { headers: { Authorization: `Bearer ${token}` } })
+    fetch(`${API_BASE_URL}/api/admin/users`, {
+      headers: { Authorization: `Bearer ${getToken()}` }
+    })
       .then(res => res.json())
       .then(data => {
-        if (data.success) setUsers(data.data);
+        if (data.success) setUsers(data.data || []);
         setLoading(false);
-      });
+      })
+      .catch(() => setLoading(false));
   };
 
   useEffect(() => {
     fetchUsers();
   }, []);
 
-  const handleStatusChange = async (userId, status, duration = null) => {
-    if (!window.confirm(`Are you sure you want to ${status} this user?`)) return;
+  const handleExpandUser = async (u) => {
+    if (expandedId === u._id) {
+      setExpandedId(null);
+      return;
+    }
+    setExpandedId(u._id);
+    if (!userAds[u._id] && u.email) {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/listings?contactEmail=${encodeURIComponent(u.email)}&limit=50`, {
+          headers: { Authorization: `Bearer ${getToken()}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          setUserAds(prev => ({ ...prev, [u._id]: data.data || [] }));
+        }
+      } catch (e) {}
+    }
+  };
+
+  const handleStatusChange = async (userId, status, days = 0) => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/users/${userId}/status`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ status, duration })
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ status, days })
       });
       if (res.ok) fetchUsers();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
   };
 
-  const handleDelete = async (userId) => {
-    if (!window.confirm("Are you sure you want to permanently delete this user?")) return;
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/users/${userId}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.ok) fetchUsers();
-    } catch (e) { console.error(e); }
+  const getStatusDisplay = (u) => {
+    if (u.status === 'blocked') return { text: 'BLOCKED', color: 'text-rose-600' };
+    if (u.status === 'deleted') return { text: 'DELETED', color: 'text-slate-400' };
+    if (u.status === 'suspended') {
+      const days = u.suspendedDays || 15;
+      return { text: `SUSPENDED FOR ${days} DAYS`, color: 'text-amber-500' };
+    }
+    return { text: 'ACTIVE', color: 'text-emerald-600' };
   };
 
-  const handleSendMessage = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/message`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          userId: messageForm.userId,
-          sendToAll: messageForm.sendToAll,
-          subject,
-          message
-        })
-      });
-      if (res.ok) {
-        alert('Message sent successfully!');
-        setMessageForm(null);
-        setSubject('');
-        setMessage('');
-      }
-    } catch (e) { alert('Error sending message'); }
-  };
+  const filteredUsers = users.filter(u => {
+    const q = searchEmail.trim().toLowerCase();
+    if (!q) return true;
+    return (u.email && u.email.toLowerCase().includes(q)) || (u.name && u.name.toLowerCase().includes(q));
+  });
 
-  if (loading) return <div style={{ padding: '2rem' }}>Loading users...</div>;
+  if (loading) return <div className="py-8 text-sm text-slate-500">Loading users...</div>;
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-        <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#111827' }}>User Management</h2>
-        <button 
-          onClick={() => setMessageForm({ sendToAll: true })}
-          style={{ padding: '0.5rem 1rem', backgroundColor: '#3b82f6', color: '#fff', border: 'none', borderRadius: '0.375rem', cursor: 'pointer' }}
-        >
-          Message All Subscribers
-        </button>
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <h3 className="font-outfit text-base font-medium text-slate-900">User Management</h3>
+        </div>
+
+        <input
+          type="text"
+          value={searchEmail}
+          onChange={e => setSearchEmail(e.target.value)}
+          placeholder="Search by Email ID"
+          className="w-full sm:w-64 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500"
+        />
       </div>
 
-      {messageForm && (
-        <div style={{ padding: '1.5rem', backgroundColor: '#f3f4f6', borderRadius: '0.5rem', marginBottom: '2rem' }}>
-          <h3 style={{ marginBottom: '1rem' }}>{messageForm.sendToAll ? 'Send Message to All' : 'Send Message to User'}</h3>
-          <form onSubmit={handleSendMessage} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <input type="text" placeholder="Subject" required value={subject} onChange={e => setSubject(e.target.value)} style={{ padding: '0.5rem' }} />
-            <textarea placeholder="Message content..." required rows="4" value={message} onChange={e => setMessage(e.target.value)} style={{ padding: '0.5rem' }}></textarea>
-            <div>
-              <button type="submit" style={{ padding: '0.5rem 1rem', backgroundColor: '#10b981', color: '#fff', border: 'none', borderRadius: '0.375rem', cursor: 'pointer', marginRight: '1rem' }}>Send Message</button>
-              <button type="button" onClick={() => setMessageForm(null)} style={{ padding: '0.5rem 1rem', backgroundColor: '#9ca3af', color: '#fff', border: 'none', borderRadius: '0.375rem', cursor: 'pointer' }}>Cancel</button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: '#fff', borderRadius: '0.5rem', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-        <thead style={{ backgroundColor: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
-          <tr>
-            <th style={{ padding: '1rem', textAlign: 'left' }}>Name/Email</th>
-            <th style={{ padding: '1rem', textAlign: 'left' }}>Status</th>
-            <th style={{ padding: '1rem', textAlign: 'left' }}>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map(u => (
-            <tr key={u._id} style={{ borderBottom: '1px solid #e5e7eb' }}>
-              <td style={{ padding: '1rem' }}>
-                <div style={{ fontWeight: '500' }}>{u.name}</div>
-                <div style={{ fontSize: '0.875rem', color: '#6b7280' }}>{u.email}</div>
-              </td>
-              <td style={{ padding: '1rem' }}>
-                <span style={{ 
-                  padding: '0.25rem 0.5rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: '500',
-                  backgroundColor: u.status === 'active' ? '#d1fae5' : u.status === 'suspended' ? '#fef3c7' : '#fee2e2',
-                  color: u.status === 'active' ? '#065f46' : u.status === 'suspended' ? '#92400e' : '#991b1b'
-                }}>
-                  {u.status} {u.suspensionEndDate && `(until ${new Date(u.suspensionEndDate).toLocaleDateString()})`}
-                </span>
-              </td>
-              <td style={{ padding: '1rem', display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                <button onClick={() => setMessageForm({ userId: u._id, sendToAll: false })} style={{ padding: '0.25rem 0.5rem', border: '1px solid #d1d5db', borderRadius: '0.25rem', cursor: 'pointer' }}>Message</button>
-                
-                {u.status !== 'active' ? (
-                  <button onClick={() => handleStatusChange(u._id, 'active')} style={{ padding: '0.25rem 0.5rem', border: '1px solid #10b981', color: '#10b981', borderRadius: '0.25rem', cursor: 'pointer' }}>Reactivate</button>
-                ) : (
-                  <>
-                    <select onChange={(e) => { if(e.target.value) handleStatusChange(u._id, 'suspended', e.target.value) }} style={{ padding: '0.25rem' }}>
-                      <option value="">Suspend...</option>
-                      <option value="3Days">For 3 Days</option>
-                      <option value="1Week">For 1 Week</option>
-                      <option value="1Month">For 1 Month</option>
-                    </select>
-                    <button onClick={() => handleStatusChange(u._id, 'blocked')} style={{ padding: '0.25rem 0.5rem', border: '1px solid #ef4444', color: '#ef4444', borderRadius: '0.25rem', cursor: 'pointer' }}>Block</button>
-                  </>
-                )}
-                
-                <button onClick={() => handleDelete(u._id)} style={{ padding: '0.25rem 0.5rem', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '0.25rem', cursor: 'pointer' }}>Delete</button>
-              </td>
+      <div className="overflow-x-auto border-t border-slate-200">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-slate-200 text-xs font-medium text-slate-500 uppercase tracking-wider">
+              <th className="py-3 pr-4">EMAIL ID</th>
+              <th className="py-3">STATUS</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-slate-200 text-sm">
+            {filteredUsers.map(u => {
+              const status = getStatusDisplay(u);
+              const isExpanded = expandedId === u._id;
+              const ads = userAds[u._id] || [];
+
+              return (
+                <React.Fragment key={u._id}>
+                  <tr
+                    onClick={() => handleExpandUser(u)}
+                    className="hover:bg-slate-50/70 cursor-pointer transition-colors"
+                  >
+                    <td className="py-3 pr-4 text-slate-900">{u.email}</td>
+                    <td className={`py-3 text-xs font-medium ${status.color}`}>{status.text}</td>
+                  </tr>
+
+                  {isExpanded && (
+                    <tr className="bg-slate-50/80">
+                      <td colSpan={2} className="p-4 space-y-4 text-xs text-slate-600">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div><strong className="text-slate-800">Name:</strong> {u.name || '—'}</div>
+                          <div><strong className="text-slate-800">Role:</strong> {u.role || 'user'}</div>
+                          <div><strong className="text-slate-800">Phone:</strong> {u.phone || '—'}</div>
+                          <div><strong className="text-slate-800">WhatsApp:</strong> {u.whatsapp || '—'}</div>
+                          <div><strong className="text-slate-800">Location:</strong> {u.location || '—'}</div>
+                          <div><strong className="text-slate-800">Joined:</strong> {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—'}</div>
+                        </div>
+
+                        <div>
+                          <strong className="text-slate-800 block mb-1">Ads Posted ({ads.length}):</strong>
+                          {ads.length === 0 ? (
+                            <span className="text-slate-400">No ads posted by this user.</span>
+                          ) : (
+                            <ul className="space-y-1 list-disc list-inside">
+                              {ads.map(ad => (
+                                <li key={ad._id}>
+                                  <span className="font-mono text-slate-500 mr-1.5">{ad.adId || '—'}</span>
+                                  <span className="text-slate-800">{ad.title}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); handleStatusChange(u._id, 'active'); }}
+                            className="px-4 py-1.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
+                          >
+                            Activate
+                          </button>
+
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="number"
+                              min="1"
+                              value={suspendDays}
+                              onClick={(e) => e.stopPropagation()}
+                              onChange={(e) => setSuspendDays(Number(e.target.value) || 1)}
+                              className="w-14 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-center text-xs"
+                            />
+                            <button
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); handleStatusChange(u._id, 'suspended', suspendDays); }}
+                              className="px-4 py-1.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                            >
+                              Suspend ({suspendDays}d)
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); handleStatusChange(u._id, 'blocked'); }}
+                            className="px-4 py-1.5 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                          >
+                            Block
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
