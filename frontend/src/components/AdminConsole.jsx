@@ -20,6 +20,12 @@ export default function AdminConsole({ user, onExit, onProfileUpdate, onPostAd, 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Broadcast message state
+  const [broadcastText, setBroadcastText] = useState('');
+  const [broadcastFile, setBroadcastFile] = useState(null);
+  const [broadcastSending, setBroadcastSending] = useState(false);
+  const [broadcastStatus, setBroadcastStatus] = useState('');
+
   // Review Queue state
   const [queueItems, setQueueItems] = useState([]);
   const [reviewFilter, setReviewFilter] = useState('pending');
@@ -517,8 +523,78 @@ export default function AdminConsole({ user, onExit, onProfileUpdate, onPostAd, 
             )}
 
             {adminTab === 'messages' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 flex items-center justify-center h-64 text-slate-400 font-medium">
-                Admin messages coming soon.
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                <div className="flex items-center gap-2.5">
+                  <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  <h3 className="font-outfit text-base font-medium text-slate-900">Message</h3>
+                </div>
+
+                {broadcastStatus && (
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium rounded-xl">
+                    {broadcastStatus}
+                  </div>
+                )}
+
+                <textarea
+                  rows={10}
+                  value={broadcastText}
+                  onChange={(e) => setBroadcastText(e.target.value)}
+                  placeholder="Write a message to send to all users..."
+                  className="w-full rounded-2xl border border-slate-300 bg-white p-4 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500 resize-y"
+                />
+
+                <div className="flex items-center gap-3">
+                  <label className="cursor-pointer text-slate-700 hover:text-black transition-colors" title="Attach file">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                    </svg>
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => setBroadcastFile(e.target.files?.[0] || null)}
+                    />
+                  </label>
+
+                  <button
+                    type="button"
+                    disabled={broadcastSending || !broadcastText.trim()}
+                    onClick={async () => {
+                      setBroadcastSending(true);
+                      setBroadcastStatus('');
+                      try {
+                        const res = await fetch(`${API_BASE_URL}/api/admin/broadcast`, {
+                          method: 'POST',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${getAuthToken()}`
+                          },
+                          body: JSON.stringify({ message: broadcastText })
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                          setBroadcastStatus(data.message || 'Message sent to all users!');
+                          setBroadcastText('');
+                          setBroadcastFile(null);
+                        } else {
+                          setBroadcastStatus(data.error || 'Failed to send message');
+                        }
+                      } catch (err) {
+                        setBroadcastStatus('Failed to connect to server');
+                      } finally {
+                        setBroadcastSending(false);
+                      }
+                    }}
+                    className="text-sm font-normal text-slate-800 hover:text-black hover:font-medium transition-colors cursor-pointer disabled:opacity-40"
+                  >
+                    {broadcastSending ? 'Sending...' : 'Send to all'}
+                  </button>
+
+                  {broadcastFile && (
+                    <span className="text-xs text-slate-500">({broadcastFile.name})</span>
+                  )}
+                </div>
               </div>
             )}
 

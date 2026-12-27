@@ -126,6 +126,7 @@ router.post('/scrape-direct', isAdmin, async (req, res) => {
 const Listing = require('../models/Listing');
 const Settings = require('../models/Settings');
 const sendEmail = require('../utils/sendEmail');
+const sendEmail = require('../utils/sendEmail');
 
 // ==========================================
 // LISTING MANAGEMENT
