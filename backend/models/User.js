@@ -53,6 +53,14 @@ const UserSchema = new mongoose.Schema({
   },
   status: {
     type: String,
+    enum: ['active', 'suspended', 'blocked', 'deleted'],
+    default: 'active'
+  },
+  suspendedUntil: {
+    type: Date
+  },
+  status: {
+    type: String,
     enum: ['active', 'suspended', 'blocked'],
     default: 'active'
   },
@@ -120,18 +128,6 @@ const UserSchema = new mongoose.Schema({
   },
   resetPasswordExpiry: {
     type: Date
-  },
-  status: {
-    type: String,
-    enum: ['active', 'suspended', 'blocked', 'deleted'],
-    default: 'active'
-  },
-  suspendedUntil: {
-    type: Date
-  },
-  suspendedDays: {
-    type: Number,
-    default: 0
   }
 });
 

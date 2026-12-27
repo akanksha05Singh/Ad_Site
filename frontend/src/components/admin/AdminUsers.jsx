@@ -5,8 +5,8 @@ export default function AdminUsers({ token }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchEmail, setSearchEmail] = useState('');
-  const [expandedId, setExpandedId] = useState(null);
-  const [userAds, setUserAds] = useState({});
+  const [expandedUserId, setExpandedUserId] = useState(null);
+  const [userListings, setUserListings] = useState({});
   const [suspendDays, setSuspendDays] = useState(15);
 
   const getToken = () => token || localStorage.getItem('token');
@@ -27,26 +27,26 @@ export default function AdminUsers({ token }) {
     fetchUsers();
   }, []);
 
-  const handleExpandUser = async (u) => {
-    if (expandedId === u._id) {
-      setExpandedId(null);
+  const handleToggleExpand = async (user) => {
+    if (expandedUserId === user._id) {
+      setExpandedUserId(null);
       return;
     }
-    setExpandedId(u._id);
-    if (!userAds[u._id] && u.email) {
+    setExpandedUserId(user._id);
+    if (!userListings[user._id]) {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/listings?contactEmail=${encodeURIComponent(u.email)}&limit=50`, {
+        const res = await fetch(`${API_BASE_URL}/api/admin/users/${user._id}/listings`, {
           headers: { Authorization: `Bearer ${getToken()}` }
         });
         const data = await res.json();
         if (data.success) {
-          setUserAds(prev => ({ ...prev, [u._id]: data.data || [] }));
+          setUserListings(prev => ({ ...prev, [user._id]: data.data || [] }));
         }
       } catch (e) {}
     }
   };
 
-  const handleStatusChange = async (userId, status, days = 0) => {
+  const handleStatusChange = async (userId, status, days) => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/users/${userId}/status`, {
         method: 'PUT',
@@ -57,16 +57,14 @@ export default function AdminUsers({ token }) {
         body: JSON.stringify({ status, days })
       });
       if (res.ok) fetchUsers();
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) {}
   };
 
   const getStatusDisplay = (u) => {
     if (u.status === 'blocked') return { text: 'BLOCKED', color: 'text-rose-600' };
     if (u.status === 'deleted') return { text: 'DELETED', color: 'text-slate-400' };
-    if (u.status === 'suspended') {
-      const days = u.suspendedDays || 15;
+    if (u.status === 'suspended' && u.suspendedUntil && new Date(u.suspendedUntil) > new Date()) {
+      const days = Math.ceil((new Date(u.suspendedUntil) - new Date()) / (1000 * 60 * 60 * 24));
       return { text: `SUSPENDED FOR ${days} DAYS`, color: 'text-amber-500' };
     }
     return { text: 'ACTIVE', color: 'text-emerald-600' };
@@ -82,6 +80,7 @@ export default function AdminUsers({ token }) {
 
   return (
     <div className="space-y-5">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -99,6 +98,7 @@ export default function AdminUsers({ token }) {
         />
       </div>
 
+      {/* Table */}
       <div className="overflow-x-auto border-t border-slate-200">
         <table className="w-full text-left border-collapse">
           <thead>
@@ -110,13 +110,13 @@ export default function AdminUsers({ token }) {
           <tbody className="divide-y divide-slate-200 text-sm">
             {filteredUsers.map(u => {
               const status = getStatusDisplay(u);
-              const isExpanded = expandedId === u._id;
-              const ads = userAds[u._id] || [];
+              const isExpanded = expandedUserId === u._id;
+              const ads = userListings[u._id] || [];
 
               return (
                 <React.Fragment key={u._id}>
                   <tr
-                    onClick={() => handleExpandUser(u)}
+                    onClick={() => handleToggleExpand(u)}
                     className="hover:bg-slate-50/70 cursor-pointer transition-colors"
                   >
                     <td className="py-3 pr-4 text-slate-900">{u.email}</td>
@@ -127,54 +127,57 @@ export default function AdminUsers({ token }) {
                     <tr className="bg-slate-50/80">
                       <td colSpan={2} className="p-4 space-y-4 text-xs text-slate-600">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <div><strong className="text-slate-800">Name:</strong> {u.name || '—'}</div>
-                          <div><strong className="text-slate-800">Role:</strong> {u.role || 'user'}</div>
-                          <div><strong className="text-slate-800">Phone:</strong> {u.phone || '—'}</div>
-                          <div><strong className="text-slate-800">WhatsApp:</strong> {u.whatsapp || '—'}</div>
-                          <div><strong className="text-slate-800">Location:</strong> {u.location || '—'}</div>
-                          <div><strong className="text-slate-800">Joined:</strong> {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—'}</div>
+                          <span><strong className="text-slate-800">Name:</strong> {u.name}</span>
+                          <span><strong className="text-slate-800">Role:</strong> {u.role}</span>
+                          {u.phone && <span><strong className="text-slate-800">Phone:</strong> {u.phone}</span>}
+                          {u.location && <span><strong className="text-slate-800">Location:</strong> {u.location}</span>}
+                          {u.companyName && <span><strong className="text-slate-800">Company:</strong> {u.companyName}</span>}
+                          <span><strong className="text-slate-800">Joined:</strong> {new Date(u.createdAt).toLocaleDateString()}</span>
                         </div>
 
+                        {/* Ads Posted by User */}
                         <div>
                           <strong className="text-slate-800 block mb-1">Ads Posted ({ads.length}):</strong>
                           {ads.length === 0 ? (
-                            <span className="text-slate-400">No ads posted by this user.</span>
+                            <span className="text-slate-400">No ads posted.</span>
                           ) : (
-                            <ul className="space-y-1 list-disc list-inside">
+                            <div className="space-y-1 max-h-32 overflow-y-auto">
                               {ads.map(ad => (
-                                <li key={ad._id}>
-                                  <span className="font-mono text-slate-500 mr-1.5">{ad.adId || '—'}</span>
-                                  <span className="text-slate-800">{ad.title}</span>
-                                </li>
+                                <div key={ad._id} className="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+                                  <span className="text-slate-800 font-medium">{ad.title}</span>
+                                  <span className="font-mono text-[11px] text-slate-500">ID: {ad.adId || '—'}</span>
+                                </div>
                               ))}
-                            </ul>
+                            </div>
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); handleStatusChange(u._id, 'active'); }}
-                            className="px-4 py-1.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
-                          >
-                            Activate
-                          </button>
+                        {/* Actions: Activate, Suspend with duration, Block */}
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {u.status !== 'active' && (
+                            <button
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); handleStatusChange(u._id, 'active'); }}
+                              className="px-4 py-1.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
+                            >
+                              Activate
+                            </button>
+                          )}
 
-                          <div className="flex items-center gap-1.5">
+                          <div className="inline-flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
                             <input
                               type="number"
                               min="1"
                               value={suspendDays}
-                              onClick={(e) => e.stopPropagation()}
-                              onChange={(e) => setSuspendDays(Number(e.target.value) || 1)}
-                              className="w-14 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-center text-xs"
+                              onChange={e => setSuspendDays(e.target.value)}
+                              className="w-16 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800"
                             />
                             <button
                               type="button"
-                              onClick={(e) => { e.stopPropagation(); handleStatusChange(u._id, 'suspended', suspendDays); }}
+                              onClick={() => handleStatusChange(u._id, 'suspended', suspendDays)}
                               className="px-4 py-1.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
                             >
-                              Suspend ({suspendDays}d)
+                              Suspend (Days)
                             </button>
                           </div>
 

@@ -287,6 +287,42 @@ router.put('/settings', isAdmin, async (req, res) => {
   }
 });
 
+// @route   PUT /api/admin/users/:id/status
+// @desc    Update user status (active, suspended with duration, blocked)
+router.put('/users/:id/status', isAdmin, async (req, res) => {
+  try {
+    const { status, days } = req.body;
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, error: 'User not found' });
+
+    user.status = status;
+    if (status === 'suspended' && days) {
+      user.suspendedUntil = new Date(Date.now() + Number(days) * 24 * 60 * 60 * 1000);
+    } else {
+      user.suspendedUntil = undefined;
+    }
+    await user.save();
+    res.status(200).json({ success: true, data: user });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Failed to update user status' });
+  }
+});
+
+// @route   GET /api/admin/users/:id/listings
+// @desc    Get all listings posted by a specific user
+router.get('/users/:id/listings', isAdmin, async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, error: 'User not found' });
+    const listings = await Listing.find({
+      $or: [{ owner: user._id }, { contactEmail: user.email }]
+    }).sort({ createdAt: -1 });
+    res.status(200).json({ success: true, data: listings });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Failed to fetch user listings' });
+  }
+});
+
 // @route   POST /api/admin/broadcast
 // @desc    Send a message to all registered users
 router.post('/broadcast', isAdmin, async (req, res) => {
@@ -320,37 +356,6 @@ router.post('/broadcast', isAdmin, async (req, res) => {
   } catch (error) {
     console.error('Broadcast error:', error);
     return res.status(500).json({ success: false, error: 'Failed to send broadcast message' });
-  }
-});
-
-// @route   PUT /api/admin/users/:id/status
-// @desc    Update user status (active, suspended with days, blocked)
-router.put('/users/:id/status', isAdmin, async (req, res) => {
-  try {
-    const { status, days } = req.body;
-    const user = await User.findById(req.params.id);
-    if (!user) {
-      return res.status(404).json({ success: false, error: 'User not found' });
-    }
-
-    if (!['active', 'suspended', 'blocked'].includes(status)) {
-      return res.status(400).json({ success: false, error: 'Invalid status' });
-    }
-
-    user.status = status;
-    if (status === 'suspended') {
-      const suspendDays = Number(days) || 15;
-      user.suspendedDays = suspendDays;
-      user.suspendedUntil = new Date(Date.now() + suspendDays * 24 * 60 * 60 * 1000);
-    } else {
-      user.suspendedDays = 0;
-      user.suspendedUntil = undefined;
-    }
-
-    await user.save();
-    return res.status(200).json({ success: true, data: user });
-  } catch (error) {
-    return res.status(500).json({ success: false, error: 'Failed to update user status' });
   }
 });
 

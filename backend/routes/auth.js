@@ -152,20 +152,6 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ success: false, error: 'Invalid credentials' });
     }
 
-    if (user.status === 'blocked') {
-      return res.status(403).json({ success: false, error: 'Your account has been blocked by admin.' });
-    }
-    if (user.status === 'suspended' && user.suspendedUntil && user.suspendedUntil > new Date()) {
-      return res.status(403).json({ success: false, error: `Your account is suspended until ${user.suspendedUntil.toLocaleDateString()}.` });
-    }
-    if (user.status === 'deleted') {
-      if (!user.matchPassword(password)) {
-        return res.status(401).json({ success: false, error: 'Invalid credentials' });
-      }
-      user.status = 'active';
-      await user.save();
-    }
-
     // Match password
     const isMatch = user.matchPassword(password);
     if (!isMatch) {
@@ -399,7 +385,7 @@ router.delete('/account', async (req, res) => {
     user.status = 'deleted';
     await user.save();
 
-    return res.status(200).json({ success: true, message: 'Account deleted' });
+    return res.status(200).json({ success: true, message: 'Account deactivated' });
   } catch (error) {
     console.error('Delete account error:', error);
     return res.status(500).json({ success: false, error: 'Failed to delete account' });
