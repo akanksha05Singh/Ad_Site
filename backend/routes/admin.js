@@ -126,7 +126,6 @@ router.post('/scrape-direct', isAdmin, async (req, res) => {
 const Listing = require('../models/Listing');
 const Settings = require('../models/Settings');
 const sendEmail = require('../utils/sendEmail');
-const sendEmail = require('../utils/sendEmail');
 
 // ==========================================
 // LISTING MANAGEMENT
@@ -285,6 +284,42 @@ router.put('/settings', isAdmin, async (req, res) => {
     res.status(200).json({ success: true, data: settings });
   } catch (error) {
     res.status(500).json({ success: false, error: 'Server Error' });
+  }
+});
+
+// @route   POST /api/admin/broadcast
+// @desc    Send a message to all registered users
+router.post('/broadcast', isAdmin, async (req, res) => {
+  try {
+    const { message } = req.body;
+    if (!message || !message.trim()) {
+      return res.status(400).json({ success: false, error: 'Message cannot be empty' });
+    }
+
+    const users = await User.find({ email: { $exists: true, $ne: '' } }).select('email name');
+    let sentCount = 0;
+
+    for (const u of users) {
+      try {
+        await sendEmail({
+          to: u.email,
+          subject: 'Announcement from FreeAds',
+          text: message.trim(),
+          html: `<p style="font-family:sans-serif;font-size:14px;line-height:1.6;">${message.trim().replace(/\n/g, '<br/>')}</p>`
+        });
+        sentCount++;
+      } catch (err) {
+        console.error(`Failed to send broadcast to ${u.email}:`, err.message);
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Message sent to ${sentCount} user(s)`
+    });
+  } catch (error) {
+    console.error('Broadcast error:', error);
+    return res.status(500).json({ success: false, error: 'Failed to send broadcast message' });
   }
 });
 
