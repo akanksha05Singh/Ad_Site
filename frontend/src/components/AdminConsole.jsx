@@ -328,13 +328,6 @@ export default function AdminConsole({ user, onExit, onProfileUpdate, onPostAd, 
                 <div className="absolute right-0 mt-2 w-44 bg-white rounded-2xl border border-slate-200 shadow-lg py-2 z-50">
                   <button
                     type="button"
-                    onClick={() => { setUserMenuOpen(false); onExit(); }}
-                    className="w-full text-left px-4 py-2 text-sm text-slate-800 hover:bg-slate-50"
-                  >
-                    My Profile
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setUserMenuOpen(false)}
                     className="w-full text-left px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50"
                   >

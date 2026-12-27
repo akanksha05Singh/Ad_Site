@@ -205,6 +205,7 @@ export default function MyListings({ user }) {
                 {isExpanded && (
                   <div className="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 space-y-2 bg-slate-50/70 rounded-xl p-3.5">
                     <div className="flex flex-wrap gap-x-6 gap-y-1.5">
+                      {listing.adId && <span><strong className="text-slate-800 font-medium">Ad ID:</strong> <span className="font-mono">{listing.adId}</span></span>}
                       <span><strong className="text-slate-800 font-medium">Category:</strong> {listing.category === 'job' ? 'Job' : 'Ad'}</span>
                       {listing.companyName && <span><strong className="text-slate-800 font-medium">Company:</strong> {listing.companyName}</span>}
                       {listing.location && <span><strong className="text-slate-800 font-medium">Location:</strong> {listing.location}</span>}

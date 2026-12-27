@@ -146,20 +146,24 @@ export default function Navbar({
             {/* Avatar Dropdown Menu if user is logged in */}
             {user && userMenuOpen && (
               <div className="absolute right-0 top-11 w-48 bg-white rounded-2xl border border-slate-200/80 py-2.5 z-50 shadow-lg text-sm font-normal text-slate-800">
-                <button
-                  type="button"
-                  onClick={() => handleUserMenuClick('profile')}
-                  className="w-full flex items-center gap-2.5 px-5 py-2 hover:bg-slate-50 text-left text-slate-800"
-                >
-                  My Profile
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleUserMenuClick('find-jobs')}
-                  className="w-full flex items-center gap-2.5 px-5 py-2 hover:bg-slate-50 text-left text-slate-800"
-                >
-                  Find Jobs
-                </button>
+                {user?.role !== 'admin' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleUserMenuClick('profile')}
+                      className="w-full flex items-center gap-2.5 px-5 py-2 hover:bg-slate-50 text-left text-slate-800"
+                    >
+                      My Profile
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleUserMenuClick('find-jobs')}
+                      className="w-full flex items-center gap-2.5 px-5 py-2 hover:bg-slate-50 text-left text-slate-800"
+                    >
+                      Find Jobs
+                    </button>
+                  </>
+                )}
                 {user && (user.role === 'admin' || user.email === 'admin@freeads.no' || user.email === 'freeads.testing@gmail.com') && (
                   <button
                     type="button"

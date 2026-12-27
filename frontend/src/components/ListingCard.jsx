@@ -119,7 +119,10 @@ export default function ListingCard({ listing, forceExpanded = false, onSelect, 
               {title}
             </h3>
             <p className="text-[13.5px] text-slate-900 font-normal mt-0.5">{companyName}</p>
-            <p className="text-[13.5px] text-slate-800 font-normal">{location}</p>
+            <p className="text-[13.5px] text-slate-800 font-normal">
+              {location}
+              {listing.adId && <span className="ml-2 text-[11px] font-mono text-slate-400">• ID: {listing.adId}</span>}
+            </p>
           </div>
         </div>
 
