@@ -141,8 +141,7 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
       return;
     }
 
-    const applicableFee = formData.isFeatured ? fees.featureAdFee : fees.standardAdFee;
-    if (!initialData && applicableFee > 0 && !showPaymentStep) {
+    if (!initialData && !showPaymentStep) {
       setShowPaymentStep(true);
       return;
     }
@@ -253,47 +252,115 @@ export default function ListingModal({ isOpen, onClose, onListingCreated, onList
             )}
 
             {showPaymentStep ? (
-              <div className="py-4 space-y-6">
-                <div className="text-center space-y-1">
-                  <h3 className="font-outfit text-lg font-semibold text-slate-900">Complete Payment</h3>
-                  <p className="text-xs text-slate-500">
-                    {formData.isFeatured ? 'Featured Ad Posting Fee' : 'Standard Ad Posting Fee'}
-                  </p>
-                </div>
-
-                <div className="p-5 rounded-2xl border border-slate-200 bg-slate-50 space-y-3">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-600">Listing Title</span>
-                    <span className="font-medium text-slate-900">{formData.title}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-600">Plan</span>
-                    <span className="font-medium text-slate-900">{formData.isFeatured ? 'Featured' : 'Standard'}</span>
-                  </div>
-                  <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
-                    <span className="text-sm font-medium text-slate-800">Total Amount</span>
-                    <span className="text-xl font-bold text-slate-900">
-                      ₹{(formData.isFeatured ? fees.featureAdFee : fees.standardAdFee).toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-3">
+              <div className="py-4 space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
+                  {/* STANDARD Card */}
                   <button
                     type="button"
-                    onClick={() => setShowPaymentStep(false)}
-                    disabled={loading}
-                    className="px-5 py-2.5 rounded-full border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    onClick={() => setFormData(prev => ({ ...prev, isFeatured: false }))}
+                    className={`text-left rounded-2xl border p-5 flex flex-col justify-between transition-all cursor-pointer ${
+                      !formData.isFeatured
+                        ? 'border-slate-900 ring-1 ring-slate-900 bg-white'
+                        : 'border-slate-200 bg-white hover:border-slate-400'
+                    }`}
                   >
-                    Back
+                    <div className="space-y-3">
+                      <h4 className="text-center font-outfit text-sm font-medium text-slate-900 tracking-wide">STANDARD</h4>
+                      <ul className="space-y-2 text-xs text-slate-700">
+                        <li className="flex items-start gap-2">
+                          <span className="text-emerald-600 font-bold">✓</span>
+                          <span>30 days listing visibility</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-emerald-600 font-bold">✓</span>
+                          <span>Standard search placement</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-emerald-600 font-bold">✓</span>
+                          <span>Direct candidate responses</span>
+                        </li>
+                      </ul>
+                    </div>
+                    <div className="pt-6 text-center text-base font-medium text-slate-900 tabular-nums">
+                      {fees.standardAdFee.toFixed(2)}
+                    </div>
                   </button>
+
+                  {/* FEATURED Card */}
                   <button
-                    type="submit"
-                    disabled={loading}
-                    className="px-6 py-2.5 rounded-full bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
+                    type="button"
+                    onClick={() => setFormData(prev => ({ ...prev, isFeatured: true }))}
+                    className={`text-left rounded-2xl border p-5 flex flex-col justify-between transition-all cursor-pointer ${
+                      formData.isFeatured
+                        ? 'border-slate-900 ring-1 ring-slate-900 bg-white'
+                        : 'border-slate-200 bg-white hover:border-slate-400'
+                    }`}
                   >
-                    {loading ? 'Processing...' : `Pay ₹${(formData.isFeatured ? fees.featureAdFee : fees.standardAdFee).toFixed(2)} & Post`}
+                    <div className="space-y-3">
+                      <h4 className="text-center font-outfit text-sm font-medium text-slate-900 tracking-wide">FEATURED</h4>
+                      <ul className="space-y-2 text-xs text-slate-700">
+                        <li className="flex items-start gap-2">
+                          <span className="text-emerald-600 font-bold">✓</span>
+                          <span>30 days listing visibility</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-emerald-600 font-bold">✓</span>
+                          <span>High visibility on homepage</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-emerald-600 font-bold">✓</span>
+                          <span>Starred Featured badge</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-emerald-600 font-bold">✓</span>
+                          <span>Top rank in search results</span>
+                        </li>
+                      </ul>
+                    </div>
+                    <div className="pt-6 text-center text-base font-medium text-slate-900 tabular-nums">
+                      {fees.featureAdFee.toFixed(2)}
+                    </div>
                   </button>
+
+                  {/* Summary / Pay Card */}
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-end space-y-5">
+                    <div className="space-y-2 text-xs text-slate-800">
+                      <div className="flex items-center justify-between gap-2">
+                        <span>{formData.isFeatured ? 'Featured AD subscription' : 'Standard AD subscription'}</span>
+                        <span className="tabular-nums">
+                          {(formData.isFeatured ? fees.featureAdFee : fees.standardAdFee).toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span>GST</span>
+                        <span className="tabular-nums border-b border-slate-400 pb-0.5">0.00</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-1 font-medium text-slate-900">
+                        <span>Total</span>
+                        <span className="tabular-nums border-b border-slate-900 pb-0.5">
+                          {(formData.isFeatured ? fees.featureAdFee : fees.standardAdFee).toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-center gap-2">
+                      <button
+                        type="submit"
+                        disabled={loading}
+                        className="px-8 py-2 rounded-full border border-slate-900 bg-white text-slate-900 text-sm font-normal hover:bg-slate-900 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {loading ? 'Posting...' : 'Pay'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowPaymentStep(false)}
+                        disabled={loading}
+                        className="text-xs text-slate-500 hover:text-slate-800"
+                      >
+                        Back
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             ) : (
