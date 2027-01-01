@@ -8,6 +8,7 @@ export default function AdminUsers({ token }) {
   const [expandedUserId, setExpandedUserId] = useState(null);
   const [userListings, setUserListings] = useState({});
   const [suspendDays, setSuspendDays] = useState(15);
+  const [statusError, setStatusError] = useState('');
 
   const getToken = () => token || localStorage.getItem('token');
 
@@ -47,6 +48,7 @@ export default function AdminUsers({ token }) {
   };
 
   const handleStatusChange = async (userId, status, days) => {
+    setStatusError('');
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/users/${userId}/status`, {
         method: 'PUT',
@@ -56,8 +58,15 @@ export default function AdminUsers({ token }) {
         },
         body: JSON.stringify({ status, days })
       });
-      if (res.ok) fetchUsers();
-    } catch (e) {}
+      const data = await res.json();
+      if (res.ok && data.success) {
+        fetchUsers();
+      } else {
+        setStatusError(data.error || `Failed to update status (${res.status})`);
+      }
+    } catch (e) {
+      setStatusError('Failed to connect to server');
+    }
   };
 
   const getStatusDisplay = (u) => {
@@ -175,7 +184,7 @@ export default function AdminUsers({ token }) {
                             <button
                               type="button"
                               onClick={() => handleStatusChange(u._id, 'suspended', suspendDays)}
-                              className="px-4 py-1.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                              className="px-4 py-1.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 cursor-pointer"
                             >
                               Suspend (Days)
                             </button>
@@ -184,7 +193,7 @@ export default function AdminUsers({ token }) {
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); handleStatusChange(u._id, 'blocked'); }}
-                            className="px-4 py-1.5 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                            className="px-4 py-1.5 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
                           >
                             Block
                           </button>
