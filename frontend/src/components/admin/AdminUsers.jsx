@@ -43,7 +43,7 @@ export default function AdminUsers({ token }) {
         if (data.success) {
           setUserListings(prev => ({ ...prev, [user._id]: data.data || [] }));
         }
-      } catch (e) {}
+      } catch (e) { }
     }
   };
 
@@ -106,6 +106,12 @@ export default function AdminUsers({ token }) {
           className="w-full sm:w-64 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-500"
         />
       </div>
+
+      {statusError && (
+        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium rounded-xl">
+          {statusError}
+        </div>
+      )}
 
       {/* Table */}
       <div className="overflow-x-auto border-t border-slate-200">
