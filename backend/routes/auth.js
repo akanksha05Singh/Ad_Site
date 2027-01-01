@@ -43,6 +43,26 @@ router.post('/signup', async (req, res) => {
     // Check if user already exists
     const userExists = await User.findOne({ email });
     if (userExists) {
+      if (userExists.status === 'blocked') {
+        return res.status(403).json({ success: false, error: 'This email is blocked by admin.' });
+      }
+      const suspendDate = userExists.suspendedUntil || userExists.suspensionEndDate;
+      if (userExists.status === 'suspended' && suspendDate && new Date() < new Date(suspendDate)) {
+        return res.status(403).json({ success: false, error: 'This email is currently suspended by admin.' });
+      }
+      if (userExists.status === 'deleted') {
+        userExists.name = name;
+        userExists.passwordHash = User.hashPassword(password);
+        userExists.status = 'active';
+        userExists.suspendedUntil = undefined;
+        userExists.suspensionEndDate = undefined;
+        await userExists.save();
+        return res.status(200).json({
+          success: true,
+          token: userExists._id.toString(),
+          user: sanitizeUser(userExists)
+        });
+      }
       return res.status(400).json({ success: false, error: 'Email already registered' });
     }
 
@@ -85,7 +105,7 @@ router.post('/signup', async (req, res) => {
 
     // Standard Email Flow (Requires Verification)
     const passwordHash = User.hashPassword(password);
-    
+
     // Generate 6-digit code
     const verificationToken = Math.floor(100000 + Math.random() * 900000).toString();
     const verificationTokenExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
@@ -117,7 +137,7 @@ router.post('/signup', async (req, res) => {
       success: true,
       message: 'Verification required. Please check your email.',
       userId: savedUser._id,
-      
+
     });
   } catch (error) {
     console.error('Signup error:', error);
@@ -158,17 +178,22 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ success: false, error: 'Invalid credentials' });
     }
 
-    // Check if user is blocked or suspended
+    // Check if user is blocked, suspended, or deleted
     if (user.status === 'blocked') {
       return res.status(403).json({ success: false, error: 'Your account has been permanently blocked by an administrator. Please contact support.' });
     }
+    if (user.status === 'deleted') {
+      return res.status(403).json({ success: false, error: 'Account was deleted. Please sign up again to rejoin.' });
+    }
     if (user.status === 'suspended') {
-      if (user.suspensionEndDate && new Date() < new Date(user.suspensionEndDate)) {
-        const endDate = new Date(user.suspensionEndDate).toLocaleDateString();
+      const suspendDate = user.suspendedUntil || user.suspensionEndDate;
+      if (suspendDate && new Date() < new Date(suspendDate)) {
+        const endDate = new Date(suspendDate).toLocaleDateString();
         return res.status(403).json({ success: false, error: `Your account is suspended until ${endDate}. Please contact support.` });
       } else {
         // Suspension expired, reactivate
         user.status = 'active';
+        user.suspendedUntil = undefined;
         user.suspensionEndDate = undefined;
         await user.save();
       }
@@ -176,8 +201,8 @@ router.post('/login', async (req, res) => {
 
     // Check if verified
     if (!user.isVerified) {
-      return res.status(401).json({ 
-        success: false, 
+      return res.status(401).json({
+        success: false,
         error: 'Email not verified. Please verify your email first.',
         requiresVerification: true,
         userId: user._id
@@ -206,7 +231,7 @@ router.get('/me', async (req, res) => {
     }
 
     const token = authHeader.split(' ')[1];
-    
+
     // In our simplified auth, the token is the user ID
     const user = await User.findById(token).populate('bookmarks');
     if (!user) {
@@ -436,7 +461,7 @@ router.post('/bookmark/:listingId', async (req, res) => {
 router.post('/verify-email', async (req, res) => {
   try {
     const { userId, code } = req.body;
-    
+
     if (!userId || !code) {
       return res.status(400).json({ success: false, error: 'Missing user ID or verification code' });
     }
@@ -549,7 +574,7 @@ router.post('/forgot-password', async (req, res) => {
     return res.status(200).json({
       success: true,
       message: 'If email exists, reset link sent. Please check your email.',
-      
+
     });
   } catch (error) {
     console.error('Forgot password error:', error);
@@ -563,7 +588,7 @@ router.post('/forgot-password', async (req, res) => {
 router.post('/reset-password', async (req, res) => {
   try {
     const { email, code, newPassword } = req.body;
-    
+
     if (!email || !code || !newPassword) {
       return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
