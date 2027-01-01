@@ -42,7 +42,7 @@ router.post('/scraper-sources', isAdmin, async (req, res) => {
     if (!url) {
       return res.status(400).json({ success: false, error: 'URL is required' });
     }
-    
+
     // Simple URL validation
     try {
       new URL(url);
@@ -52,7 +52,7 @@ router.post('/scraper-sources', isAdmin, async (req, res) => {
 
     const newSource = new ScraperSource({ url });
     await newSource.save();
-    
+
     res.status(201).json({ success: true, data: newSource });
   } catch (error) {
     if (error.code === 11000) {
@@ -96,7 +96,7 @@ router.post('/scrape-direct', isAdmin, async (req, res) => {
     if (!url) {
       return res.status(400).json({ success: false, error: 'URL is required' });
     }
-    
+
     // Simple URL validation
     try {
       new URL(url);
@@ -105,7 +105,7 @@ router.post('/scrape-direct', isAdmin, async (req, res) => {
     }
 
     const scrapedJobs = await scrapeJobBoard(url);
-    
+
     // Save to DB immediately
     const savedJobs = [];
     for (const jobData of scrapedJobs) {
@@ -174,28 +174,35 @@ router.get('/users', isAdmin, async (req, res) => {
 // @desc    Update user status (block/suspend)
 router.put('/users/:id/status', isAdmin, async (req, res) => {
   try {
-    const { status, duration } = req.body; // status: active, suspended, blocked
+    const { status, days, duration } = req.body; // status: active, suspended, blocked
     const user = await User.findById(req.params.id);
-    
+
     if (!user) return res.status(404).json({ success: false, error: 'User not found' });
     if (user.role === 'admin') return res.status(400).json({ success: false, error: 'Cannot modify admin status' });
 
     user.status = status;
     if (status === 'suspended') {
-      const days = duration === '3Days' ? 3 : duration === '1Week' ? 7 : duration === '1Month' ? 30 : 0;
-      user.suspensionEndDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+      const numDays = Number(days) || (duration === '3Days' ? 3 : duration === '1Week' ? 7 : duration === '1Month' ? 30 : 15);
+      const until = new Date(Date.now() + numDays * 24 * 60 * 60 * 1000);
+      user.suspendedUntil = until;
+      user.suspensionEndDate = until;
     } else {
+      user.suspendedUntil = undefined;
       user.suspensionEndDate = undefined;
     }
     await user.save();
 
-    // Send email notification
-    let actionText = status === 'blocked' ? 'permanently blocked' : status === 'suspended' ? `suspended until ${user.suspensionEndDate.toLocaleDateString()}` : 'reactivated';
-    await sendEmail({
-      to: user.email,
-      subject: `FreeAds Account Status Update: ${status.toUpperCase()}`,
-      html: `<h2>Account Status Update</h2><p>Hello ${user.name},</p><p>Your account has been <strong>${actionText}</strong> by an administrator.</p><p>If you have any questions, please contact support.</p>`
-    });
+    // Send email notification (non-blocking)
+    try {
+      let actionText = status === 'blocked' ? 'permanently blocked' : status === 'suspended' ? `suspended until ${user.suspendedUntil.toLocaleDateString()}` : 'reactivated';
+      await sendEmail({
+        to: user.email,
+        subject: `FreeAds Account Status Update: ${status.toUpperCase()}`,
+        html: `<h2>Account Status Update</h2><p>Hello ${user.name},</p><p>Your account has been <strong>${actionText}</strong> by an administrator.</p><p>If you have any questions, please contact support.</p>`
+      });
+    } catch (emailErr) {
+      console.error('Status update email error:', emailErr.message);
+    }
 
     res.status(200).json({ success: true, data: user });
   } catch (error) {
@@ -223,7 +230,7 @@ router.delete('/users/:id', isAdmin, async (req, res) => {
 router.post('/message', isAdmin, async (req, res) => {
   try {
     const { userId, subject, message, sendToAll } = req.body;
-    
+
     if (sendToAll) {
       const users = await User.find({ role: 'user' });
       // In production, use BCC or send individually to protect privacy
@@ -237,7 +244,7 @@ router.post('/message', isAdmin, async (req, res) => {
     } else {
       const user = await User.findById(userId);
       if (!user) return res.status(404).json({ success: false, error: 'User not found' });
-      
+
       await sendEmail({
         to: user.email,
         subject: subject,
@@ -284,27 +291,6 @@ router.put('/settings', isAdmin, async (req, res) => {
     res.status(200).json({ success: true, data: settings });
   } catch (error) {
     res.status(500).json({ success: false, error: 'Server Error' });
-  }
-});
-
-// @route   PUT /api/admin/users/:id/status
-// @desc    Update user status (active, suspended with duration, blocked)
-router.put('/users/:id/status', isAdmin, async (req, res) => {
-  try {
-    const { status, days } = req.body;
-    const user = await User.findById(req.params.id);
-    if (!user) return res.status(404).json({ success: false, error: 'User not found' });
-
-    user.status = status;
-    if (status === 'suspended' && days) {
-      user.suspendedUntil = new Date(Date.now() + Number(days) * 24 * 60 * 60 * 1000);
-    } else {
-      user.suspendedUntil = undefined;
-    }
-    await user.save();
-    res.status(200).json({ success: true, data: user });
-  } catch (error) {
-    res.status(500).json({ success: false, error: 'Failed to update user status' });
   }
 });
 
